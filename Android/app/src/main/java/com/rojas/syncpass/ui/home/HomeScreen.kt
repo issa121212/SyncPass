@@ -79,8 +79,8 @@ fun HomeScreen(
     onFiltrarEstado: (FiltroEstadoEvento) -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
-    var mostrarProyecto by remember { mutableStateOf(false) }
-    var mostrarEvento by remember { mutableStateOf(false) }
+    var mostrarProyecto by rememberSaveable { mutableStateOf(false) }
+    var mostrarEvento by rememberSaveable { mutableStateOf(false) }
     var mostrarQr by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.mensaje, state.error) {
