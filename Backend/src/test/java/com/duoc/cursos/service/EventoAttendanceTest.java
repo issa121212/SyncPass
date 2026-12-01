@@ -24,7 +24,7 @@ class EventoAttendanceTest {
         events = mock(EventoRepository.class); attendances = mock(AsistenciaRepository.class);
         registrations = mock(InscripcionRepository.class); users = mock(UsuarioService.class);
         projects = mock(ProyectoService.class);
-        service = new EventoService(events, registrations, attendances, projects, users, mock(EncuestaService.class), new AttendanceLocationPolicy("AUDIT"), mock(CreationIdempotency.class), mock(PublicCodeAllocator.class));
+        service = new EventoService(events, registrations, attendances, projects, users, mock(EncuestaService.class), new AttendanceLocationPolicy("ENFORCE", "web", "android", "web,android"), mock(CreationIdempotency.class), mock(PublicCodeAllocator.class));
         receiver = user(2L, "VOLUNTARIO"); participant = user(3L, "PARTICIPANTE");
         event = new Evento(); event.setId(7L); event.setEstado(EstadoEvento.PROGRAMADO); event.setCupos(20);
         var project = new Proyecto(); project.setResponsable(user(1L, "DOCENTE")); event.setProyecto(project);
@@ -37,6 +37,29 @@ class EventoAttendanceTest {
         var u = new Usuario(); u.setId(id); u.setRoles(Set.of(role)); u.setNombre("Nombre Cognito"); return u;
     }
     AsistenciaRequest request(String qr) { return new AsistenciaRequest(qr, true, null, null, null, null, "uuid-1", null); }
+
+    @AfterEach void clearSecurity() { org.springframework.security.core.context.SecurityContextHolder.clearContext(); }
+
+    void webAuthentication() {
+        var jwt = org.springframework.security.oauth2.jwt.Jwt.withTokenValue("synthetic")
+            .header("alg", "RS256").subject("receiver").claim("token_use", "access").claim("client_id", "web").build();
+        org.springframework.security.core.context.SecurityContextHolder.getContext().setAuthentication(
+            new org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken(jwt, List.of()));
+    }
+
+    @Test void webReceptionPersistsExplicitUnverifiedGeography() {
+        webAuthentication(); event.setLatitud(0.0); event.setLongitud(0.0); event.setRadioMetros(200);
+        service.escanear(7L, request("ESTUDIANTE_3"));
+        verify(attendances).save(argThat(item -> "WEB_NO_VERIFICADA".equals(item.getValidacionGeografica()) &&
+            "PRESENCIA_ASUMIDA_POR_RECEPCION".equals(item.getMotivoGeografico()) && item.getLatitud() == null));
+    }
+
+    @Test void webClientDoesNotGrantReceptionToParticipant() {
+        webAuthentication(); receiver.setRoles(Set.of("PARTICIPANTE"));
+        assertEquals(403, assertThrows(ResponseStatusException.class,
+            () -> service.escanear(7L, request("ESTUDIANTE_3"))).getStatusCode().value());
+        verify(attendances, never()).save(any());
+    }
 
     @Test void volunteerCanScanParticipantWithoutOwningProject() {
         var result = service.escanear(7L, request("SYNC_PASS:ASISTENCIA:7:3"));

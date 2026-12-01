@@ -9,6 +9,12 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
+import java.util.Set;
+import java.util.Arrays;
+import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
 /** Política compartida por el registro directo y la sincronización. */
 @Component
@@ -17,11 +23,41 @@ public class AttendanceLocationPolicy {
     public record Decision(String status, String reason) {}
     private final Mode mode;
 
-    public AttendanceLocationPolicy(@Value("${app.attendance.geo-mode:AUDIT}") String mode) {
+    private final Set<String> webClientIds;
+
+    public AttendanceLocationPolicy(String mode) {
+        this(mode, "", "", "");
+    }
+
+    @Autowired
+    public AttendanceLocationPolicy(
+            @Value("${app.attendance.geo-mode:AUDIT}") String mode,
+            @Value("${app.attendance.web-client-ids:}") String webClients,
+            @Value("${aws.cognito.client-id:}") String mobileClient,
+            @Value("${aws.cognito.allowed-client-ids:}") String allowedClients) {
         this.mode = Mode.valueOf(mode.toUpperCase(Locale.ROOT));
+        this.webClientIds = clients(webClients);
+        if (webClientIds.contains(mobileClient) || !clients(allowedClients).containsAll(webClientIds)) {
+            throw new IllegalArgumentException("Clientes web deben estar permitidos y ser distintos del cliente Android");
+        }
+    }
+
+    private static Set<String> clients(String value) {
+        return value == null ? Set.of() : Arrays.stream(value.split(","))
+                .map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toUnmodifiableSet());
+    }
+
+    private boolean authorizedWebChannel() {
+        var auth = SecurityContextHolder.getContext().getAuthentication();
+        // Solo claims del JWT autenticado por Resource Server; nunca Origin, User-Agent o el body.
+        if (!(auth instanceof JwtAuthenticationToken token) || !token.isAuthenticated()) return false;
+        String clientId = token.getToken().getClaimAsString("client_id");
+        return clientId != null && "access".equals(token.getToken().getClaimAsString("token_use")) &&
+                webClientIds.contains(clientId);
     }
 
     public Decision validate(Evento event, AsistenciaRequest request, Instant now) {
+        if (authorizedWebChannel()) return new Decision("WEB_NO_VERIFICADA", "PRESENCIA_ASUMIDA_POR_RECEPCION");
         if (event.getLatitud() == null && event.getLongitud() == null) return new Decision("SIN_ZONA", null);
         String error = violation(event, request, now);
         if (error != null && mode == Mode.ENFORCE) {
