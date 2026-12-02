@@ -1,0 +1,262 @@
+{
+  "date": "2026-12-02",
+  "timezone": "America/Santiago",
+  "base_develop": "41102f4a795d3bc400f7973be60b63d1ca0507ce",
+  "command": ".\\Backend\\gradlew.bat -p Backend backendCheck --console=plain",
+  "jacoco_version": "0.8.16",
+  "testcontainers_version": "1.21.4",
+  "database": "Disposable PostgreSQL 16-alpine in Docker; Flyway V1-V6; no EC2 or external database",
+  "production_source_changed": false,
+  "suites": {
+    "test": {
+      "tests": 63,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": [
+        {
+          "class": "com.duoc.cursos.CursosApplicationTests",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.exception.BusinessErrorContractTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.integration.CognitoAuthGatewayTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.mapper.ApiMapperTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.AttendanceFlowIntegrationTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.AuthPolicyTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.EventoAttendanceTest",
+          "tests": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.InscripcionServiceTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.OpenApiIntegrationTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.OpenApiProtectedTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.ProyectoCrudIntegrationTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.SecurityBoundaryIntegrationTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.SyncBatchTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.TokenPolicyTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.UsuarioCognitoNameTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.WebCorsPolicyTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.WebReceptionIntegrationTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.WebReceptionPolicyTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    "postgresTest": {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": [
+        {
+          "class": "com.duoc.cursos.service.PostgresAttendanceIntegrationTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.PostgresBusinessFlowIntegrationTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.PostgresCrudIntegrationTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.PostgresIdentityIntegrationTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    }
+  },
+  "coverage": {
+    "INSTRUCTION": {
+      "covered": 4537,
+      "missed": 1005,
+      "total": 5542,
+      "percent": 81.8658
+    },
+    "BRANCH": {
+      "covered": 277,
+      "missed": 143,
+      "total": 420,
+      "percent": 65.9524
+    },
+    "LINE": {
+      "covered": 865,
+      "missed": 176,
+      "total": 1041,
+      "percent": 83.0932
+    },
+    "COMPLEXITY": {
+      "covered": 296,
+      "missed": 185,
+      "total": 481,
+      "percent": 61.5385
+    },
+    "METHOD": {
+      "covered": 201,
+      "missed": 66,
+      "total": 267,
+      "percent": 75.2809
+    },
+    "CLASS": {
+      "covered": 66,
+      "missed": 7,
+      "total": 73,
+      "percent": 90.411
+    }
+  },
+  "coverage_scope": "All sourceSets.main classes. No manual class exclusions; normal JaCoCo generated-bytecode filters apply. Combined test + postgresTest data.",
+  "baseline_local_only": {
+    "INSTRUCTION": {
+      "covered": 3633,
+      "missed": 1909
+    },
+    "BRANCH": {
+      "covered": 235,
+      "missed": 185
+    },
+    "LINE": {
+      "covered": 680,
+      "missed": 361
+    },
+    "COMPLEXITY": {
+      "covered": 244,
+      "missed": 237
+    },
+    "METHOD": {
+      "covered": 168,
+      "missed": 99
+    },
+    "CLASS": {
+      "covered": 58,
+      "missed": 15
+    }
+  },
+  "source_fingerprints": {
+    "src/main": "e5ddf51185990b795e2ce466475fa5ec61336522dd00a1fbc004d451246c5302",
+    "src/test": "bcfc085ce682450aca6e7adc55603483d5ba1620d0f1c654ba44a29b94d0c4d7",
+    "build.gradle": "0f15af23f93569a457efe2acaad3840c84a467ad00e04cfb1916747e15cd61a4"
+  },
+  "boot_jar_sha256": {
+    "cursos-1.6.0.jar": "d5501ac6e230f5277f630ffa068787f7f54ddb2256419b232df45b82924d9d1e"
+  },
+  "limits": [
+    "Cognito SDK/profile and JWT controlled, no live AWS authentication",
+    "MockMvc in-process HTTP, no API Gateway/Nginx network",
+    "No EC2 deployment, production writes or PostgreSQL production access",
+    "Two concurrent creation requests; not a load benchmark",
+    "Coverage not mixed with Android or React"
+  ]
+}

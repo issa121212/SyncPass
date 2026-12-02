@@ -1,5 +1,7 @@
 # Arquitectura del backend y contrato OpenAPI
 
+Actualización de pruebas: la medición posterior con PostgreSQL desechable y JaCoCo está en [Pruebas y cobertura del backend](29-PRUEBAS-Y-COBERTURA-BACKEND.md). Los resultados con cinco omitidas de este documento corresponden a la revisión anterior; la nueva ejecución completa registra 71 aprobadas y ninguna omitida.
+
 ## Objetivo y alcance
 
 Separar responsabilidades del backend compartido sin alterar rutas, JSON, permisos o datos existentes. El cambio se desarrolla desde develop en `refactor/backend-capas-openapi` y se propone mediante pull request. No modifica Android, el frontend web, EC2 ni el esquema de la base de datos.

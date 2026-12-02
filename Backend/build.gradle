@@ -1,5 +1,6 @@
 plugins {
 	id 'java'
+	id 'jacoco'
 	id 'org.springframework.boot' version '4.1.1'
 	id 'io.spring.dependency-management' version '1.1.7'
 }
@@ -36,9 +37,9 @@ dependencies {
 	// dotenv para cargar .env automáticamente
 	implementation 'io.github.cdimascio:java-dotenv:5.2.2'
 	// Testcontainers para tests de integración con PostgreSQL real
-	testImplementation 'org.testcontainers:junit-jupiter:1.20.3'
-	testImplementation 'org.testcontainers:postgresql:1.20.3'
-	testImplementation 'org.testcontainers:localstack:1.20.3'  // Opcional: para Cognito real en tests
+	testImplementation 'org.testcontainers:junit-jupiter:1.21.4'
+	testImplementation 'org.testcontainers:postgresql:1.21.4'
+	testImplementation 'org.testcontainers:localstack:1.21.4'  // Opcional: para Cognito real en tests
 	// H2 para tests unitarios rápidos y para el perfil local (sin Docker/PostgreSQL)
 	runtimeOnly 'com.h2database:h2'
 	testImplementation 'org.springframework.boot:spring-boot-starter-data-jpa-test'
@@ -51,6 +52,53 @@ dependencies {
 
 tasks.named('test') {
 	useJUnitPlatform()
+    exclude '**/Postgres*IntegrationTest.class'
+    finalizedBy tasks.named('jacocoTestReport')
+}
+
+jacoco {
+    toolVersion = '0.8.16'
+}
+
+tasks.named('jacocoTestReport') {
+    dependsOn tasks.named('test')
+    reports {
+        html.required = true
+        xml.required = true
+        csv.required = true
+    }
+}
+
+tasks.register('postgresTest', Test) {
+    group = 'verification'
+    description = 'Integración con PostgreSQL desechable; requiere Docker y falla si no está disponible.'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform()
+    include '**/Postgres*IntegrationTest.class'
+    shouldRunAfter tasks.named('test')
+}
+
+tasks.register('backendCoverageReport', JacocoReport) {
+    group = 'verification'
+    description = 'Cobertura de todo main combinando pruebas locales y PostgreSQL, sin exclusiones manuales.'
+    dependsOn tasks.named('test'), tasks.named('postgresTest')
+    executionData layout.buildDirectory.file('jacoco/test.exec'), layout.buildDirectory.file('jacoco/postgresTest.exec')
+    sourceSets sourceSets.main
+    reports {
+        html.required = true
+        xml.required = true
+        csv.required = true
+        html.outputLocation = layout.buildDirectory.dir('reports/jacoco/backend/html')
+        xml.outputLocation = layout.buildDirectory.file('reports/jacoco/backend/backend.xml')
+        csv.outputLocation = layout.buildDirectory.file('reports/jacoco/backend/backend.csv')
+    }
+}
+
+tasks.register('backendCheck') {
+    group = 'verification'
+    description = 'Pruebas locales, PostgreSQL real, cobertura combinada y bootJar; no despliega.'
+    dependsOn tasks.named('test'), tasks.named('postgresTest'), tasks.named('backendCoverageReport'), tasks.named('bootJar')
 }
 
 // Ensayo operativo optativo: no forma parte del JAR ni de la suite unitaria.
