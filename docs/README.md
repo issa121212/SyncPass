@@ -35,6 +35,8 @@ Documentación técnica y funcional de SyncPass Android y su backend compartido.
 
 27. [Texto grande, teclado y rotación](26-TEXTO-TECLADO-Y-ROTACION.md).
 
+28. [Recepción web sin GPS y conservación de geocerca Android](27-RECEPCION-WEB-SIN-GPS.md).
+
 ## Cómo interpretar el alcance
 
 Los documentos describen las funcionalidades de la entrega: autenticación Cognito, dashboards por rol, CRUD de proyectos y eventos mediante API, recintos locales, inscripciones, asistencia mediante QR, encuestas y sincronización de operaciones. La documentación presenta el sistema desde la perspectiva de quien lo utiliza, ejecuta o mantiene, sin depender del estado temporal de las ramas de desarrollo.

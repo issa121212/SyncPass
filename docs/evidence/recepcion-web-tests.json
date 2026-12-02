@@ -1,0 +1,115 @@
+{
+  "date": "2026-12-01",
+  "branch": "feature/api-recepcion-web-publicacion",
+  "base": "c1019ca",
+  "command": "Backend/gradlew.bat -p Backend test bootJar --console=plain",
+  "counts": {
+    "tests": 47,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 5
+  },
+  "passed": 42,
+  "bootJar": "success",
+  "ec2_changed": false,
+  "suites": [
+    {
+      "suite": "com.duoc.cursos.CursosApplicationTests",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.duoc.cursos.service.AttendanceFlowIntegrationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.duoc.cursos.service.AuthPolicyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.duoc.cursos.service.EventoAttendanceTest",
+      "tests": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.duoc.cursos.service.PostgresAttendanceIntegrationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "suite": "com.duoc.cursos.service.PostgresCrudIntegrationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 3
+    },
+    {
+      "suite": "com.duoc.cursos.service.PostgresIdentityIntegrationTest",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    {
+      "suite": "com.duoc.cursos.service.ProyectoCrudIntegrationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.duoc.cursos.service.SecurityBoundaryIntegrationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.duoc.cursos.service.TokenPolicyTest",
+      "tests": 6,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.duoc.cursos.service.UsuarioCognitoNameTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.duoc.cursos.service.WebCorsPolicyTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.duoc.cursos.service.WebReceptionIntegrationTest",
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "com.duoc.cursos.service.WebReceptionPolicyTest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ]
+}
