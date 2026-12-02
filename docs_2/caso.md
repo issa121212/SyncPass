@@ -166,4 +166,4 @@ Registrar únicamente material necesario, depurado y autorizado para uso académ
 
 ---
 
-*Fuente: `docs/caso.pdf` (8 páginas) — Formato de caso DSY1105. Convertido a Markdown para mejor comprensión por IA y uso como contexto del proyecto SyncPass.*
+*Fuente documental: formato de caso DSY1105 de 8 páginas, convertido a Markdown para mejor comprensión y uso como contexto del proyecto SyncPass. El PDF original no se conserva en este repositorio.*

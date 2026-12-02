@@ -22,7 +22,7 @@ Estos resultados no demuestran todavía compatibilidad con la base real de EC2 n
 Requiere Docker Desktop con motor Linux y el JDK del backend. La tarea está limitada a un contenedor y dos bases locales con nombres fijos. Aborta si la fuente ya contiene tablas; no sobrescribe una base previa.
 
 ```powershell
-docker run --detach --name syncpass-migration-rehearsal-20261125 --publish 127.0.0.1:55432:5432 --env POSTGRES_USER=rehearsal --env POSTGRES_PASSWORD=local-rehearsal-only --env POSTGRES_DB=syncpass_rehearsal postgres:16
+docker run --detach --name syncpass-migration-rehearsal-20261125 --publish 127.0.0.1:55432:5432 --env POSTGRES_USER=rehearsal --env POSTGRES_PASSWORD='<definir-valor-local-no-versionado>' --env POSTGRES_DB=syncpass_rehearsal postgres:16
 docker exec syncpass-migration-rehearsal-20261125 pg_isready -U rehearsal -d syncpass_rehearsal
 cd Backend
 $env:SYNCPASS_MIGRATION_REHEARSAL='YES_LOCAL_SYNTHETIC_ONLY'
