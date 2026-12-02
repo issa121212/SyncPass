@@ -56,4 +56,3 @@ class AttendanceBoundaryTest {
         assertEquals("AUDITORIA_RECHAZADA",result.status()); assertEquals("GEO_FUERA_DE_ZONA",result.reason());
     }
 }
-
