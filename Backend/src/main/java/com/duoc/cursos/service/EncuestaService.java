@@ -11,10 +11,10 @@ import com.duoc.cursos.model.Usuario;
 import com.duoc.cursos.repository.AsistenciaRepository;
 import com.duoc.cursos.repository.EncuestaRepository;
 import com.duoc.cursos.repository.EventoRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
+import com.duoc.cursos.domain.BusinessException;
+import com.duoc.cursos.domain.BusinessError;
 
 import java.time.Instant;
 import java.util.List;
@@ -47,10 +47,10 @@ public class EncuestaService {
     public EncuestaResponse guardarPropia(Long eventoId, EncuestaRequest request) {
         Usuario actual = usuarioService.getCurrentUsuario();
         Asistencia asistencia = asistenciaRepository.findByEventoIdAndUsuarioId(eventoId, actual.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "No tienes asistencia registrada para este evento"));
+                .orElseThrow(() -> new BusinessException(BusinessError.NOT_FOUND, "No tienes asistencia registrada para este evento"));
 
         if (!asistencia.isEsPresente()) {
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Solo puedes responder si estás marcado como presente");
+            throw new BusinessException(BusinessError.UNPROCESSABLE_ENTITY, "Solo puedes responder si estás marcado como presente");
         }
 
         Encuesta encuesta = encuestaRepository.findByAsistenciaId(asistencia.getId())
@@ -66,7 +66,7 @@ public class EncuestaService {
     @Transactional(readOnly = true)
     public List<EncuestaEventoResponse> listarPorEvento(Long eventoId) {
         Evento evento = eventoRepository.findById(eventoId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Evento no encontrado"));
+                .orElseThrow(() -> new BusinessException(BusinessError.NOT_FOUND, "Evento no encontrado"));
         proyectoService.requireOwnerOrAdmin(evento.getProyecto());
 
         return encuestaRepository.findByAsistenciaEventoIdOrderByEnviadoEnDesc(eventoId).stream()
@@ -96,12 +96,6 @@ public class EncuestaService {
     }
 
     public EncuestaResponse toResponse(Encuesta encuesta) {
-        return new EncuestaResponse(
-                encuesta.getId(),
-                encuesta.getSatisfaccion(),
-                encuesta.getUtilidad(),
-                encuesta.getComentarios(),
-                encuesta.getEnviadoEn()
-        );
+        return com.duoc.cursos.mapper.EncuestaMapper.toResponse(encuesta);
     }
 }

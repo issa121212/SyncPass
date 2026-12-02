@@ -2,7 +2,8 @@ package com.duoc.cursos.service;
 import com.duoc.cursos.model.Usuario;
 import com.duoc.cursos.repository.UsuarioRepository;
 import org.junit.jupiter.api.*;
-import org.springframework.web.server.ResponseStatusException;
+import com.duoc.cursos.domain.BusinessException;
+import com.duoc.cursos.domain.BusinessError;
 import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -39,8 +40,8 @@ class UsuarioCognitoNameTest {
     @Test void emailCannotRebindAnotherIdentity() {
         var other = new Usuario(); other.setId(77L); other.setCognitoSub("other");
         when(repository.findByEmailIgnoreCase("ana@example.com")).thenReturn(Optional.of(other));
-        assertEquals(409, assertThrows(ResponseStatusException.class, () ->
-            writer.sincronizar(ISSUER,"attacker", "Ana", "ana@example.com", Set.of())).getStatusCode().value());
+        assertEquals(BusinessError.CONFLICT, assertThrows(BusinessException.class, () ->
+            writer.sincronizar(ISSUER,"attacker", "Ana", "ana@example.com", Set.of())).code());
         verify(repository,never()).saveAndFlush(any());
         assertEquals("other", other.getCognitoSub());
     }

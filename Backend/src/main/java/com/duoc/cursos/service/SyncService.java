@@ -13,11 +13,11 @@ import java.util.List;
 @Service
 public class SyncService {
 
-    private final EventoService eventoService;
+    private final AsistenciaService asistenciaService;
     private final EncuestaService encuestaService;
 
-    public SyncService(EventoService eventoService, EncuestaService encuestaService) {
-        this.eventoService = eventoService;
+    public SyncService(AsistenciaService asistenciaService, EncuestaService encuestaService) {
+        this.asistenciaService = asistenciaService;
         this.encuestaService = encuestaService;
     }
 
@@ -27,7 +27,7 @@ public class SyncService {
 
         for (AsistenciaSyncItem item : items) {
             try {
-                eventoService.escanear(item.eventoId(), new AsistenciaRequest(
+                asistenciaService.escanear(item.eventoId(), new AsistenciaRequest(
                         item.codigoQr(),
                         true,
                         item.marcadoEn(),

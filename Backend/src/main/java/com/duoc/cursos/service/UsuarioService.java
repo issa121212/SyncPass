@@ -10,13 +10,14 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
+import com.duoc.cursos.domain.BusinessException;
+import com.duoc.cursos.domain.BusinessError;
 
 import java.util.LinkedHashSet;
 
 
 
-import static org.springframework.http.HttpStatus.UNAUTHORIZED;
+import static com.duoc.cursos.domain.BusinessError.UNAUTHORIZED;
 
 @Service
 public class UsuarioService {
@@ -36,9 +37,9 @@ public class UsuarioService {
     public Usuario getCurrentUsuario() {
         Jwt jwt = currentJwt();
         if (jwt.getIssuer() == null || jwt.getSubject() == null)
-            throw new ResponseStatusException(UNAUTHORIZED, "Identidad incompleta");
+            throw new BusinessException(UNAUTHORIZED, "Identidad incompleta");
         return usuarioRepository.findByCognitoSubAndCognitoIssuer(jwt.getSubject(), jwt.getIssuer().toString())
-            .orElseThrow(() -> new ResponseStatusException(UNAUTHORIZED, "La sesion requiere sincronizacion"));
+            .orElseThrow(() -> new BusinessException(UNAUTHORIZED, "La sesion requiere sincronizacion"));
     }
 
     @Transactional(readOnly = true)
@@ -66,7 +67,7 @@ public class UsuarioService {
 
     public Usuario requireById(Long id) {
         return usuarioRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND, "Usuario no encontrado"));
+                .orElseThrow(() -> new BusinessException(BusinessError.NOT_FOUND, "Usuario no encontrado"));
     }
 
     public com.duoc.cursos.dto.ApiDtos.QrResponse miQr() {
@@ -95,7 +96,7 @@ public class UsuarioService {
         if (authentication instanceof JwtAuthenticationToken token) {
             return token.getToken();
         }
-        throw new ResponseStatusException(UNAUTHORIZED, "Se requiere un token de Cognito");
+        throw new BusinessException(UNAUTHORIZED, "Se requiere un token de Cognito");
     }
 
 }

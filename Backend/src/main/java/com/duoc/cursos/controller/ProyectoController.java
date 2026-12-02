@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@io.swagger.v3.oas.annotations.tags.Tag(name = "Proyectos")
 @RestController
 @RequestMapping("/api/proyectos")
 public class ProyectoController {

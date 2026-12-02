@@ -3,11 +3,11 @@ package com.duoc.cursos.service;
 import com.duoc.cursos.model.CreacionOperacion;
 import com.duoc.cursos.repository.CreacionOperacionRepository;
 import com.duoc.cursos.repository.UsuarioRepository;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
+import com.duoc.cursos.domain.BusinessException;
+import com.duoc.cursos.domain.BusinessError;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -30,15 +30,15 @@ public class CreationIdempotency {
         try {
             if (!UUID.fromString(uuid).toString().equalsIgnoreCase(uuid)) throw new IllegalArgumentException();
         } catch (IllegalArgumentException error) {
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "clientUuid debe ser un UUID válido");
+            throw new BusinessException(BusinessError.UNPROCESSABLE_ENTITY, "clientUuid debe ser un UUID válido");
         }
         String key = uuid.toLowerCase(java.util.Locale.ROOT);
         // Serializa creaciones de la misma cuenta, incluso en distintas instancias del backend.
-        users.findForCreation(actor).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
+        users.findForCreation(actor).orElseThrow(() -> new BusinessException(BusinessError.NOT_FOUND, "Usuario no encontrado"));
         var previous = operations.findByUsuarioIdAndTipoAndClientUuid(actor, type, key);
         if (previous.isPresent()) {
             if (!previous.get().getHuella().equals(fingerprint))
-                throw new ResponseStatusException(HttpStatus.CONFLICT, "El UUID ya fue utilizado con otros datos");
+                throw new BusinessException(BusinessError.CONFLICT, "El UUID ya fue utilizado con otros datos");
             return previous.get().getRecursoId();
         }
         Long id = create.get();

@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@io.swagger.v3.oas.annotations.tags.Tag(name = "Sincronización")
 @RestController
 @RequestMapping("/api/sync")
 public class SyncController {

@@ -38,17 +38,20 @@ public class SecurityConfig {
     private final String issuerUri;
     private final String jwkSetUri;
     private final String clientId;
+    private final boolean publicDocumentation;
 
     public SecurityConfig(
             CorsProperties corsProperties,
             @Value("${spring.security.oauth2.resourceserver.jwt.issuer-uri}") String issuerUri,
             @Value("${spring.security.oauth2.resourceserver.jwt.jwk-set-uri}") String jwkSetUri,
-            @Value("${aws.cognito.allowed-client-ids:${aws.cognito.client-id}}") String clientId
+            @Value("${aws.cognito.allowed-client-ids:${aws.cognito.client-id}}") String clientId,
+            @Value("${app.openapi.public:false}") boolean publicDocumentation
     ) {
         this.corsProperties = corsProperties;
         this.issuerUri = issuerUri;
         this.jwkSetUri = jwkSetUri;
         this.clientId = clientId;
+        this.publicDocumentation = publicDocumentation;
     }
 
     @Bean
@@ -61,7 +64,11 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(authz -> authz
+                .authorizeHttpRequests(authz -> {
+                    if (publicDocumentation) {
+                        authz.requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs", "/v3/api-docs/**").permitAll();
+                    }
+                    authz
                         .requestMatchers(
                                 "/api/auth/login",
                                 "/api/auth/registro",
@@ -70,8 +77,8 @@ public class SecurityConfig {
                                 "/actuator/health"
                         ).permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .anyRequest().authenticated()
-                )
+                        .anyRequest().authenticated();
+                })
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt ->
                         jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())
                 ))
