@@ -1,0 +1,15 @@
+# Documentación complementaria
+
+Este directorio conserva material que no forma parte de los ocho documentos principales de `docs/`. La documentación principal describe el estado revisado del código; estos archivos aportan operación, evidencias y trazabilidad histórica.
+
+## Índice
+
+- [caso.md](caso.md): fuente académica del problema; sus metas son objetivos, no resultados medidos.
+- `03-ROLES-Y-USO.md`, `04-API-Y-SEGURIDAD.md` y `05-DATOS-Y-EXPERIENCIA.md`: manuales y explicaciones ampliadas que fueron consolidadas en la documentación principal.
+- `06-` a `08-`: ejecución, tecnologías, validación, Gitflow y colaboración.
+- `09-` a `19-`: decisiones y guías de Hilt, ubicación, geocerca, creación offline, migraciones, integración y códigos públicos.
+- `20-` a `29-`: revisiones preintegración, cobertura, despliegue, recepción web, OpenAPI y backend.
+- [prompts/](prompts/): prompts disponibles. `02-PROMPT-MEJORADO-POR-IA.md` se identifica como mejora/reconstrucción; no es una transcripción histórica.
+- [evidence/](evidence/): resultados y capturas conservados. Son evidencia de su ejecución fechada, no una afirmación de ejecución durante esta reorganización.
+
+Los enlaces de los documentos heredados se mantienen para consulta. Si una guía contradice los ocho documentos de `docs/`, prevalece la documentación principal y se debe contrastar con el código antes de ejecutar cambios.
