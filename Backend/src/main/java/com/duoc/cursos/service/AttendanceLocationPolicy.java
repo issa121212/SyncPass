@@ -3,9 +3,9 @@ package com.duoc.cursos.service;
 import com.duoc.cursos.dto.ApiDtos.AsistenciaRequest;
 import com.duoc.cursos.model.Evento;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
-import org.springframework.web.server.ResponseStatusException;
+import com.duoc.cursos.domain.BusinessException;
+import com.duoc.cursos.domain.BusinessError;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Locale;
@@ -61,7 +61,7 @@ public class AttendanceLocationPolicy {
         if (event.getLatitud() == null && event.getLongitud() == null) return new Decision("SIN_ZONA", null);
         String error = violation(event, request, now);
         if (error != null && mode == Mode.ENFORCE) {
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, error);
+            throw new BusinessException(BusinessError.UNPROCESSABLE_ENTITY, error);
         }
         return error == null ? new Decision("VALIDADA", null) : new Decision("AUDITORIA_RECHAZADA", error);
     }

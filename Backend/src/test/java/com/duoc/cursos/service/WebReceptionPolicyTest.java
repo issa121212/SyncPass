@@ -6,7 +6,8 @@ import org.junit.jupiter.api.*;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
-import org.springframework.web.server.ResponseStatusException;
+import com.duoc.cursos.domain.BusinessException;
+import com.duoc.cursos.domain.BusinessError;
 import java.time.Instant;
 import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
@@ -36,26 +37,26 @@ class WebReceptionPolicyTest {
     }
     @Test void androidStillRequiresCoordinatesAndRejectsOutsideZone() {
         authenticate("android", "access");
-        assertEquals(422, assertThrows(ResponseStatusException.class, () -> policy.validate(event, request(null, null, null), now)).getStatusCode().value());
-        assertEquals("GEO_FUERA_DE_ZONA", assertThrows(ResponseStatusException.class, () -> policy.validate(event, request(1.0, 10.0, now), now)).getReason());
+        assertEquals(BusinessError.UNPROCESSABLE_ENTITY, assertThrows(BusinessException.class, () -> policy.validate(event, request(null, null, null), now)).code());
+        assertEquals("GEO_FUERA_DE_ZONA", assertThrows(BusinessException.class, () -> policy.validate(event, request(1.0, 10.0, now), now)).getMessage());
     }
     @Test void androidStillRejectsOldOrImpreciseLocationAndAcceptsValidCapture() {
         authenticate("android", "access");
-        assertEquals("GEO_PRECISION_INSUFICIENTE", assertThrows(ResponseStatusException.class, () -> policy.validate(event, request(0.0, 150.0, now), now)).getReason());
-        assertEquals("GEO_UBICACION_ANTIGUA", assertThrows(ResponseStatusException.class, () -> policy.validate(event, request(0.0, 10.0, now.minusSeconds(121)), now)).getReason());
+        assertEquals("GEO_PRECISION_INSUFICIENTE", assertThrows(BusinessException.class, () -> policy.validate(event, request(0.0, 150.0, now), now)).getMessage());
+        assertEquals("GEO_UBICACION_ANTIGUA", assertThrows(BusinessException.class, () -> policy.validate(event, request(0.0, 10.0, now.minusSeconds(121)), now)).getMessage());
         assertEquals("VALIDADA", policy.validate(event, request(0.0, 10.0, now), now).status());
     }
     @Test void unknownIdTokenOrUnauthenticatedContextDoesNotGetException() {
         for (String[] identity : new String[][]{{"unknown", "access"}, {"web", "id"}}) {
             authenticate(identity[0], identity[1]);
-            assertThrows(ResponseStatusException.class, () -> policy.validate(event, request(null, null, null), now));
+            assertThrows(BusinessException.class, () -> policy.validate(event, request(null, null, null), now));
         }
         SecurityContextHolder.clearContext();
-        assertThrows(ResponseStatusException.class, () -> policy.validate(event, request(null, null, null), now));
+        assertThrows(BusinessException.class, () -> policy.validate(event, request(null, null, null), now));
     }
     @Test void defaultIsDisabledAndUnsafeConfigurationFailsAtStartup() {
         authenticate("web", "access");
-        assertThrows(ResponseStatusException.class, () -> new AttendanceLocationPolicy("ENFORCE").validate(event, request(null, null, null), now));
+        assertThrows(BusinessException.class, () -> new AttendanceLocationPolicy("ENFORCE").validate(event, request(null, null, null), now));
         assertThrows(IllegalArgumentException.class, () -> new AttendanceLocationPolicy("ENFORCE", "android", "android", "android,web"));
         assertThrows(IllegalArgumentException.class, () -> new AttendanceLocationPolicy("ENFORCE", "other", "android", "android,web"));
     }

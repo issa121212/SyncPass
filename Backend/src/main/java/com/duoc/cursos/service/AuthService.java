@@ -5,9 +5,9 @@ import com.duoc.cursos.integration.CognitoAuthGateway;
 
 import com.duoc.cursos.security.CognitoRoles;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
+import com.duoc.cursos.domain.BusinessException;
+import com.duoc.cursos.domain.BusinessError;
 import java.util.Set;
 
 @Service
@@ -27,12 +27,12 @@ public class AuthService {
         return usuarioService.toResponse(writer.sincronizar(issuer, account.sub(), nombre, email, Set.of(CognitoRoles.PARTICIPANTE)));
     }
     public LoginResponse login(String email, String password) {
-        if (!passwordLoginEnabled) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Ruta no disponible en este entorno");
+        if (!passwordLoginEnabled) throw new BusinessException(BusinessError.NOT_FOUND, "Ruta no disponible en este entorno");
         return gateway.login(email, password);
     }
     public void logout(String authorization) {
         if (authorization == null || !authorization.startsWith("Bearer "))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Credencial requerida");
+            throw new BusinessException(BusinessError.BAD_REQUEST, "Credencial requerida");
         gateway.logout(authorization.substring(7));
     }
     public void solicitarRecuperacionContrasena(String email) { gateway.solicitarRecuperacionContrasena(email); }

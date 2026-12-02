@@ -5,8 +5,8 @@ import com.duoc.cursos.repository.UsuarioRepository;
 import com.duoc.cursos.security.CognitoRoles;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
-import org.springframework.http.HttpStatus;
+import com.duoc.cursos.domain.BusinessException;
+import com.duoc.cursos.domain.BusinessError;
 import java.util.Set;
 
 /** Only this command writes profile data. It never calls an external provider. */
@@ -18,7 +18,7 @@ public class PerfilUsuarioWriter {
     @Transactional
     public Usuario sincronizar(String issuer, String sub, String nombre, String email, Set<String> roles) {
         if (issuer == null || issuer.isBlank() || sub == null || sub.isBlank())
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Identidad incompleta");
+            throw new BusinessException(BusinessError.UNAUTHORIZED, "Identidad incompleta");
         var existing = repository.findByCognitoSubAndCognitoIssuer(sub, issuer);
         // Legacy v1.5 has no issuer. Bind only the exact subject of our already-validated pool.
         if (existing.isEmpty()) {
@@ -30,10 +30,10 @@ public class PerfilUsuarioWriter {
         if (selectedEmail == null) selectedEmail = sub + "@cognito.local";
         var emailOwner = repository.findByEmailIgnoreCase(selectedEmail);
         if (emailOwner.isPresent() && !java.util.Objects.equals(emailOwner.get().getId(), user.getId()))
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "El correo requiere una vinculacion de cuenta verificada");
+            throw new BusinessException(BusinessError.CONFLICT, "El correo requiere una vinculacion de cuenta verificada");
         user.setCognitoIssuer(issuer); user.setCognitoSub(sub); user.setEmail(selectedEmail);
         if (nombre != null && !nombre.isBlank()) {
-            if (nombre.trim().length() > 160) throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "El nombre excede 160 caracteres");
+            if (nombre.trim().length() > 160) throw new BusinessException(BusinessError.UNPROCESSABLE_ENTITY, "El nombre excede 160 caracteres");
             user.setNombre(nombre.trim());
         }
         if (user.getNombre() == null || user.getNombre().equals(sub)) user.setNombre("Nombre no disponible");

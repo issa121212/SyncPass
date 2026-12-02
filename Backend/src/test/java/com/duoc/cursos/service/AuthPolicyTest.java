@@ -1,7 +1,8 @@
 package com.duoc.cursos.service;
 import com.duoc.cursos.integration.CognitoAuthGateway;
 import org.junit.jupiter.api.Test;
-import org.springframework.web.server.ResponseStatusException;
+import com.duoc.cursos.domain.BusinessException;
+import com.duoc.cursos.domain.BusinessError;
 import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -17,7 +18,7 @@ class AuthPolicyTest {
     @Test void passwordProxyIsDisabledInProduction() {
         var gateway = mock(CognitoAuthGateway.class);
         var service = new AuthService(gateway,mock(PerfilUsuarioWriter.class),mock(UsuarioService.class),"issuer",false);
-        assertEquals(404,assertThrows(ResponseStatusException.class,()->service.login("a","b")).getStatusCode().value());
+        assertEquals(BusinessError.NOT_FOUND, assertThrows(BusinessException.class,()->service.login("a","b")).code());
         verifyNoInteractions(gateway);
     }
 }

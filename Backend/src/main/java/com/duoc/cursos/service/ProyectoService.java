@@ -8,10 +8,10 @@ import com.duoc.cursos.model.Proyecto;
 import com.duoc.cursos.model.Usuario;
 import com.duoc.cursos.repository.ProyectoRepository;
 import com.duoc.cursos.security.CognitoRoles;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
+import com.duoc.cursos.domain.BusinessException;
+import com.duoc.cursos.domain.BusinessError;
 
 import java.util.List;
 
@@ -75,7 +75,7 @@ public class ProyectoService {
         Proyecto proyecto = requireParaModificar(id);
         requireOwnerOrAdmin(proyecto);
         if (eventoRepository.existsByProyectoId(id))
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
+            throw new BusinessException(BusinessError.CONFLICT,
                     "No se puede eliminar un proyecto que tiene eventos asociados");
         proyectoRepository.delete(proyecto);
     }
@@ -83,11 +83,11 @@ public class ProyectoService {
     @Transactional(readOnly = true)
     public Proyecto require(Long id) {
         return proyectoRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Proyecto no encontrado"));
+                .orElseThrow(() -> new BusinessException(BusinessError.NOT_FOUND, "Proyecto no encontrado"));
     }
 
     public Proyecto requireParaModificar(Long id) {
-        return proyectoRepository.findForUpdate(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Proyecto no encontrado"));
+        return proyectoRepository.findForUpdate(id).orElseThrow(() -> new BusinessException(BusinessError.NOT_FOUND, "Proyecto no encontrado"));
     }
 
     public void requireOwnerOrAdmin(Proyecto proyecto) {
@@ -96,32 +96,20 @@ public class ProyectoService {
             return;
         }
         if (!proyecto.getResponsable().getId().equals(actual.getId())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Solo el responsable del proyecto puede realizar esta acción");
+            throw new BusinessException(BusinessError.FORBIDDEN, "Solo el responsable del proyecto puede realizar esta acción");
         }
     }
 
     public ProyectoResponse toResponse(Proyecto proyecto) {
         Usuario responsable = proyecto.getResponsable();
-        return new ProyectoResponse(
-                proyecto.getId(),
-                proyecto.getNombre(),
-                proyecto.getDescripcion(),
-                proyecto.getAreaTematica(),
-                proyecto.getUnidadVecinal(),
-                proyecto.getFechaInicio(),
-                proyecto.getFechaFin(),
-                proyecto.getEstado(),
-                responsable == null ? null : new UsuarioResumen(responsable.getId(), usuarioService.nombreVisible(responsable), usuarioService.emailVisible(responsable)),
-                proyecto.getCreadoEn(),
-                proyecto.getActualizadoEn(),
-                proyecto.getCodigoPublico()
-        );
+        return com.duoc.cursos.mapper.ProyectoMapper.toResponse(proyecto,
+                responsable == null ? null : new UsuarioResumen(responsable.getId(), usuarioService.nombreVisible(responsable), usuarioService.emailVisible(responsable)));
     }
 
     private void aplicar(Proyecto proyecto, ProyectoRequest request) {
         if (request.fechaInicio() != null && request.fechaFin() != null &&
                 request.fechaFin().isBefore(request.fechaInicio()))
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
+            throw new BusinessException(BusinessError.UNPROCESSABLE_ENTITY,
                     "La fecha de fin no puede ser anterior a la fecha de inicio");
         proyecto.setNombre(request.nombre().trim());
         proyecto.setDescripcion(request.descripcion());

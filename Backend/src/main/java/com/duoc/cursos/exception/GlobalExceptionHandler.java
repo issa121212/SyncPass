@@ -25,6 +25,19 @@ public class GlobalExceptionHandler {
         return new ErrorResponse(code, message, status, Map.of());
     }
 
+    @ExceptionHandler(com.duoc.cursos.domain.BusinessException.class)
+    public ResponseEntity<ErrorResponse> handleBusiness(com.duoc.cursos.domain.BusinessException ex) {
+        HttpStatus status = switch (ex.code()) {
+            case BAD_REQUEST -> HttpStatus.BAD_REQUEST;
+            case UNAUTHORIZED -> HttpStatus.UNAUTHORIZED;
+            case FORBIDDEN -> HttpStatus.FORBIDDEN;
+            case NOT_FOUND -> HttpStatus.NOT_FOUND;
+            case CONFLICT -> HttpStatus.CONFLICT;
+            case UNPROCESSABLE_ENTITY -> HttpStatus.UNPROCESSABLE_ENTITY;
+        };
+        return ResponseEntity.status(status).body(error(status.name(), ex.getMessage(), status.value()));
+    }
+
     // --- Excepciones específicas de Cognito ---
 
     @ExceptionHandler(UsernameExistsException.class)
