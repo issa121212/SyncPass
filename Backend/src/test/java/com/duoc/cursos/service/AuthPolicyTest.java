@@ -21,4 +21,23 @@ class AuthPolicyTest {
         assertEquals(BusinessError.NOT_FOUND, assertThrows(BusinessException.class,()->service.login("a","b")).code());
         verifyNoInteractions(gateway);
     }
+    @Test void logoutRejectsMissingOrWrongSchemeAndForwardsOnlyBearerValue() {
+        var gateway=mock(CognitoAuthGateway.class);
+        var service=new AuthService(gateway,mock(PerfilUsuarioWriter.class),mock(UsuarioService.class),"issuer",true);
+        for(String value:new String[]{null,"Basic synthetic"})
+            assertEquals(BusinessError.BAD_REQUEST,assertThrows(BusinessException.class,()->service.logout(value)).code());
+        verifyNoInteractions(gateway);
+        service.logout("Bearer synthetic-access");
+        verify(gateway).logout("synthetic-access");
+    }
+    @Test void enabledPasswordFlowAndRecoveryUseTheIdentityProvider() {
+        var gateway=mock(CognitoAuthGateway.class);
+        var service=new AuthService(gateway,mock(PerfilUsuarioWriter.class),mock(UsuarioService.class),"issuer",true);
+        service.login("a@example.com","synthetic-password");
+        service.solicitarRecuperacionContrasena("a@example.com");
+        service.confirmarRecuperacionContrasena("a@example.com","123456","new-password");
+        verify(gateway).login("a@example.com","synthetic-password");
+        verify(gateway).solicitarRecuperacionContrasena("a@example.com");
+        verify(gateway).confirmarRecuperacionContrasena("a@example.com","123456","new-password");
+    }
 }

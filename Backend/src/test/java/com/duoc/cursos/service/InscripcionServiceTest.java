@@ -53,4 +53,29 @@ class InscripcionServiceTest {
         verify(inscripciones, never()).save(any());
         verifyNoInteractions(asistencias);
     }
+    @Test void qrMalformadoOEventoInexistenteNoEscribe() {
+        for(String qr:new String[]{null,"ESTUDIANTE_3","EVENTO_texto"})
+            assertEquals(BusinessError.BAD_REQUEST,assertThrows(BusinessException.class,
+                ()->service.inscribirse(new InscribirseRequest(qr))).code());
+        assertEquals(BusinessError.NOT_FOUND,assertThrows(BusinessException.class,
+            ()->service.inscribirse(new InscribirseRequest("EVENTO_999"))).code());
+        verifyNoInteractions(inscripciones,asistencias);
+    }
+    @Test void estadosCerradosRechazanInscripcionAntesDePersistir() {
+        for(EstadoEvento estado:new EstadoEvento[]{EstadoEvento.CANCELADO,EstadoEvento.FINALIZADO}) {
+            evento.setEstado(estado);
+            assertEquals(BusinessError.UNPROCESSABLE_ENTITY,assertThrows(BusinessException.class,
+                ()->service.inscribirse(new InscribirseRequest("EVENTO_7"))).code());
+        }
+        verifyNoInteractions(inscripciones,asistencias);
+    }
+    @Test void sinLimiteDeCuposConservaLaAsistenciaExistente() {
+        when(asistencias.findByEventoIdAndUsuarioId(7L,3L)).thenReturn(Optional.of(new Asistencia()));
+        for(Integer cupos:new Integer[]{null,0}) {
+            evento.setCupos(cupos); service.inscribirse(new InscribirseRequest("EVENTO_7"));
+        }
+        verify(inscripciones,times(2)).save(any());
+        verify(inscripciones,never()).countByEventoId(any());
+        verify(asistencias,never()).save(any());
+    }
 }

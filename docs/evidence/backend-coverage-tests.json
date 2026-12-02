@@ -9,7 +9,7 @@
   "production_source_changed": false,
   "suites": {
     "test": {
-      "tests": 63,
+      "tests": 84,
       "failures": 0,
       "errors": 0,
       "skipped": 0,
@@ -36,8 +36,22 @@
           "skipped": 0
         },
         {
+          "class": "com.duoc.cursos.integration.CognitoProfileContractTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
           "class": "com.duoc.cursos.mapper.ApiMapperTest",
           "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.AttendanceBoundaryTest",
+          "tests": 4,
           "failures": 0,
           "errors": 0,
           "skipped": 0
@@ -51,7 +65,7 @@
         },
         {
           "class": "com.duoc.cursos.service.AuthPolicyTest",
-          "tests": 2,
+          "tests": 4,
           "failures": 0,
           "errors": 0,
           "skipped": 0
@@ -65,7 +79,7 @@
         },
         {
           "class": "com.duoc.cursos.service.InscripcionServiceTest",
-          "tests": 3,
+          "tests": 6,
           "failures": 0,
           "errors": 0,
           "skipped": 0
@@ -85,7 +99,21 @@
           "skipped": 0
         },
         {
+          "class": "com.duoc.cursos.service.PerfilUsuarioWriterTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
           "class": "com.duoc.cursos.service.ProyectoCrudIntegrationTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.PublicCodeAllocatorTest",
           "tests": 3,
           "failures": 0,
           "errors": 0,
@@ -115,6 +143,13 @@
         {
           "class": "com.duoc.cursos.service.UsuarioCognitoNameTest",
           "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.UsuarioPresentationTest",
+          "tests": 1,
           "failures": 0,
           "errors": 0,
           "skipped": 0
@@ -181,40 +216,40 @@
   },
   "coverage": {
     "INSTRUCTION": {
-      "covered": 4537,
-      "missed": 1005,
+      "covered": 4847,
+      "missed": 695,
       "total": 5542,
-      "percent": 81.8658
+      "percent": 87.4594
     },
     "BRANCH": {
-      "covered": 277,
-      "missed": 143,
+      "covered": 356,
+      "missed": 64,
       "total": 420,
-      "percent": 65.9524
+      "percent": 84.7619
     },
     "LINE": {
-      "covered": 865,
-      "missed": 176,
+      "covered": 913,
+      "missed": 128,
       "total": 1041,
-      "percent": 83.0932
+      "percent": 87.7041
     },
     "COMPLEXITY": {
-      "covered": 296,
-      "missed": 185,
+      "covered": 369,
+      "missed": 112,
       "total": 481,
-      "percent": 61.5385
+      "percent": 76.7152
     },
     "METHOD": {
-      "covered": 201,
-      "missed": 66,
+      "covered": 210,
+      "missed": 57,
       "total": 267,
-      "percent": 75.2809
+      "percent": 78.6517
     },
     "CLASS": {
-      "covered": 66,
-      "missed": 7,
+      "covered": 67,
+      "missed": 6,
       "total": 73,
-      "percent": 90.411
+      "percent": 91.7808
     }
   },
   "coverage_scope": "All sourceSets.main classes. No manual class exclusions; normal JaCoCo generated-bytecode filters apply. Combined test + postgresTest data.",
@@ -245,9 +280,9 @@
     }
   },
   "source_fingerprints": {
-    "src/main": "e5ddf51185990b795e2ce466475fa5ec61336522dd00a1fbc004d451246c5302",
-    "src/test": "bcfc085ce682450aca6e7adc55603483d5ba1620d0f1c654ba44a29b94d0c4d7",
-    "build.gradle": "0f15af23f93569a457efe2acaad3840c84a467ad00e04cfb1916747e15cd61a4"
+    "src/main": "57b6fa15ec11c0307d6c044678cf1c01da5d6084848c4092cb359a5f43895b4c",
+    "src/test": "be2101dbdb37552630f42fc10a9500b5e24429e9f72adea0bd401895fbdc1da4",
+    "build.gradle": "a8d043333d93c526363f8ce0614584a94f286743719f9c0c1ad7f7365b56ba31"
   },
   "boot_jar_sha256": {
     "cursos-1.6.0.jar": "d5501ac6e230f5277f630ffa068787f7f54ddb2256419b232df45b82924d9d1e"
@@ -258,5 +293,13 @@
     "No EC2 deployment, production writes or PostgreSQL production access",
     "Two concurrent creation requests; not a load benchmark",
     "Coverage not mixed with Android or React"
-  ]
+  ],
+  "minimum_coverage": {
+    "LINE": 80,
+    "BRANCH": 80,
+    "scope": "All main; combined test + postgresTest",
+    "task": "backendCoverageVerification",
+    "gate_passed": true,
+    "negative_control": "Temporary init script requiring 100% LINE failed as expected; not committed"
+  }
 }

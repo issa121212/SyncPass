@@ -14,11 +14,20 @@ El backend oficial de este repositorio está en `Backend/`. Las pruebas de Andro
 | postgresTest | PostgreSQL 16 en Docker, Flyway y JPA reales; HTTP con MockMvc | Persistencia, migraciones, restricciones y transacciones en PostgreSQL |
 | jacocoTestReport | Ejecución de test | Cobertura local, sin atribuir integración PostgreSQL |
 | backendCoverageReport | test + postgresTest | Cobertura combinada sobre las mismas clases main |
-| backendCheck | Ambas suites, reporte y bootJar | Comprobación completa reproducible; no despliega |
+| backendCoverageVerification | Cobertura combinada de todo main | Exige al menos 80 % de líneas y 80 % de ramas |
+| backendCheck | Ambas suites, reporte, mínimo y bootJar | Comprobación completa reproducible; no despliega |
 
 `test` excluye únicamente las clases Postgres*IntegrationTest de esa tarea para que se ejecuten en postgresTest. **No es una exclusión del código de producción del reporte**: el reporte combinado incluye todo sourceSets.main, sin exclusiones manuales de controllers, DTO, modelos, servicios o clases con menor cobertura.
 
-JaCoCo aplica sus filtros normales de bytecode generado, por ejemplo algunos métodos generados de records/Lombok. El porcentaje no representa el total de líneas físicas del repositorio. No se fuerza un mínimo no acordado ni se retiran clases del denominador para alcanzar una cifra.
+JaCoCo aplica sus filtros normales de bytecode generado, por ejemplo algunos métodos generados de records/Lombok. El porcentaje no representa el total de líneas físicas del repositorio. No se retiran clases del denominador para alcanzar una cifra.
+
+## Mínimo de cobertura adoptado
+
+No existe un mínimo universal. [Sonar way](https://docs.sonarsource.com/sonarqube-server/2026.1/quality-standards-administration/managing-quality-gates/introduction-to-quality-gates) utiliza 80 % de cobertura sobre código nuevo. Es una referencia de partida, no una equivalencia entre Sonar y los contadores de JaCoCo ni una certificación de ausencia de errores.
+
+Para este proyecto se adopta una política propia: **al menos 80 % de líneas y 80 % de ramas sobre todo main**. La tarea `backendCoverageVerification` combina las ejecuciones de `test` y `postgresTest`; `backendCheck` depende de ella y falla si cualquiera de esos mínimos no se cumple. La tarea local `test` conserva su uso sin Docker y no acredita por sí sola ese control combinado.
+
+Se comprueban resultados y límites observables, sin añadir pruebas de getters ni repetir el mismo escenario para aumentar cantidades. Varias variantes de una misma regla se agrupan en un caso con sus aserciones.
 
 ## PostgreSQL seguro y reproducible
 
@@ -61,9 +70,9 @@ La comprobación completa terminó con BUILD SUCCESSFUL el 2 de diciembre de 202
 
 | Conjunto | Pruebas | Aprobadas | Fallos / errores | Omitidas |
 | --- | --- | --- | --- | --- |
-| Local: JUnit, mocks, H2/MockMvc | 63 | 63 | 0 | 0 |
+| Local: JUnit, mocks, H2/MockMvc | 84 | 84 | 0 | 0 |
 | Integración PostgreSQL | 8 | 8 | 0 | 0 |
-| Total de la ejecución | 71 | 71 | 0 | 0 |
+| Total de la ejecución | 92 | 92 | 0 | 0 |
 
 Las 8 PostgreSQL incluyen las cinco anteriores (identidad, CRUD y asistencia) y tres recorridos nuevos de negocio. Reutilizar esos contratos existentes contra otro motor verifica persistencia y migraciones; no se presenta como lógica de negocio nueva ni se cuenta cada petición HTTP como otro test.
 
@@ -71,14 +80,16 @@ Las 8 PostgreSQL incluyen las cinco anteriores (identidad, CRUD y asistencia) y 
 
 | Contador | Cubierto / total | Porcentaje |
 | --- | --- | --- |
-| Líneas | 865 / 1.041 | **83,09 %** |
-| Ramas | 277 / 420 | **65,95 %** |
-| Instrucciones | 4.537 / 5.542 | 81,87 % |
-| Métodos | 201 / 267 | 75,28 % |
+| Líneas | 913 / 1.041 | **87,70 %** |
+| Ramas | 356 / 420 | **84,76 %** |
+| Instrucciones | 4.847 / 5.542 | 87,46 % |
+| Métodos | 210 / 267 | 78,65 % |
 
-La medición inicial con las 57 pruebas locales existentes cubría 680 / 1.041 líneas (65,32 %). El denominador de main permanece en 1.041: el incremento no se obtuvo eliminando clases. El conjunto final añade seis pruebas locales y tres PostgreSQL, y ejecuta las cinco antes omitidas.
+La medición inicial con las 57 pruebas locales existentes cubría 680 / 1.041 líneas (65,32 %). El denominador de main permanece en 1.041: el incremento no se obtuvo eliminando clases. El conjunto final añade 27 pruebas locales y tres PostgreSQL, y ejecuta las cinco antes omitidas.
 
-Los servicios tienen 491 / 532 líneas cubiertas (92,29 %), pero el porcentaje principal se informa sobre **todo main**, no solo sobre ese paquete. Hay caminos pendientes en integración de perfil Cognito, recuperación de errores, configuración y arranque. No se afirma cobertura completa de todas las reglas o de todos los posibles fallos.
+Los servicios tienen 506 / 532 líneas cubiertas (95,11 %), pero el porcentaje principal se informa sobre **todo main**, no solo sobre ese paquete. Hay caminos pendientes en errores, expiración de caché, configuración y arranque. No se afirma cobertura completa de todas las reglas o de todos los posibles fallos.
+
+El mínimo automático aprobó. Un control negativo mediante un init script temporal exigió 100 % de líneas y falló como se esperaba; la configuración versionada mantiene 80 % para líneas y ramas. Después se volvió a ejecutar backendCheck con éxito.
 
 ## Qué se verificó
 
@@ -88,6 +99,11 @@ Los servicios tienen 491 / 532 líneas cubiertas (92,29 %), pero el porcentaje p
 - Encuestas: ausencia de asistencia, presencia pendiente, validación 1–5, creación/actualización de la misma encuesta y consulta protegida para docente/ADMIN.
 - Idempotencia: dos peticiones desde un pool de dos hilos con el mismo UUID devuelven el mismo proyecto; cambio de contenido se rechaza y otra cuenta tiene su propio ámbito de UUID.
 - Sincronización: un elemento rechazado no impide procesar los posteriores; el resultado informa éxito parcial, preserva metadatos de captura y no expone el detalle interno de la excepción.
+- Límites geográficos: zona inválida, datos obligatorios, precisión insuficiente y límites de tiempo de captura; AUDIT conserva el rechazo sin declarar presencia verificada.
+- Identidad: vinculación legacy, separación de issuer, conflictos de correo, retirada de privilegios y protección de datos técnicos en la presentación.
+- Perfil Cognito: discovery con issuer exacto y HTTPS, Bearer correcto, caché por token y endpoint reutilizado; rechazo de subject ajeno, cuerpo vacío y caída del proveedor. HTTP simulado, sin AWS real.
+- Códigos públicos: colisiones reintentadas, devolución exclusiva de un código reservado, límite de reintentos y prefijos permitidos.
+- Inscripción: QR inválido, evento inexistente o cerrado, cupos sin límite y asistencia existente preservada.
 - Adaptador de autenticación: atributos/grupos de registro, firma de petición con secreto sintético, desafío que no se presenta como login exitoso, logout y recuperación con rechazo de código propagado. El SDK de AWS está simulado.
 
 ## Reportes para mostrar al profesor
@@ -100,7 +116,7 @@ Abrir en un navegador los archivos locales generados:
 
 En JaCoCo seleccionar un paquete, una clase y luego su archivo fuente. El código ejecutado se muestra en verde, el no ejecutado en rojo y las ramas parciales en amarillo. Esos colores se refieren al bytecode medido, no a una certificación del comportamiento real.
 
-**La primera barra porcentual de JaCoCo corresponde a instrucciones**, no a líneas. Por eso puede mostrar aproximadamente 81 % aunque el contador de líneas sea 865/1.041 (83,09 %). Para explicar ambas medidas utilizar sus contadores y denominadores, sin intercambiarlas.
+**La primera barra porcentual de JaCoCo corresponde a instrucciones**, no a líneas. Por eso puede mostrar aproximadamente 87 % aunque el contador de líneas sea 913/1.041 (87,70 %). Para explicar ambas medidas utilizar sus contadores y denominadores, sin intercambiarlas.
 
 Los XML se encuentran en `Backend/build/test-results/test/`, `Backend/build/test-results/postgresTest/` y `Backend/build/reports/jacoco/backend/backend.xml`. El CSV combinado está junto al XML. Los informes completos son archivos generados, excluidos de Git; el [resumen versionado](evidence/backend-coverage-tests.json) conserva cifras, alcance y referencias reproducibles.
 
@@ -108,7 +124,7 @@ Los XML se encuentran en `Backend/build/test-results/test/`, `Backend/build/test
 
 ### Explicación breve para la presentación
 
-“Separé las pruebas locales de las que necesitan PostgreSQL. Con Docker levanto una base temporal, ejecuto las migraciones reales y compruebo los flujos y permisos sin tocar los datos de EC2. Pasaron 71 pruebas, sin omisiones. JaCoCo midió 83,09 % de líneas y 65,95 % de ramas del backend completo; puedo abrir cada clase y mostrar qué quedó sin ejecutar. Cognito está simulado en estas pruebas, así que lo distingo de un ensayo contra AWS.”
+“Separé las pruebas locales de las que necesitan PostgreSQL. Con Docker levanto una base temporal, ejecuto las migraciones reales y compruebo los flujos y permisos sin tocar los datos de EC2. Pasaron 92 pruebas, sin omisiones. JaCoCo midió 87,70 % de líneas y 84,76 % de ramas del backend completo; puedo abrir cada clase y mostrar qué quedó sin ejecutar. Cognito está simulado en estas pruebas, así que lo distingo de un ensayo contra AWS.”
 
 ## Límites y lectura honesta
 

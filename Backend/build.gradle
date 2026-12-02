@@ -95,10 +95,24 @@ tasks.register('backendCoverageReport', JacocoReport) {
     }
 }
 
+tasks.register('backendCoverageVerification', JacocoCoverageVerification) {
+    group = 'verification'
+    description = 'Exige 80% de líneas y 80% de ramas sobre todo main, combinando ambas suites.'
+    dependsOn tasks.named('backendCoverageReport')
+    executionData layout.buildDirectory.file('jacoco/test.exec'), layout.buildDirectory.file('jacoco/postgresTest.exec')
+    sourceSets sourceSets.main
+    violationRules {
+        rule {
+            limit { counter = 'LINE'; value = 'COVEREDRATIO'; minimum = 0.80 }
+            limit { counter = 'BRANCH'; value = 'COVEREDRATIO'; minimum = 0.80 }
+        }
+    }
+}
+
 tasks.register('backendCheck') {
     group = 'verification'
     description = 'Pruebas locales, PostgreSQL real, cobertura combinada y bootJar; no despliega.'
-    dependsOn tasks.named('test'), tasks.named('postgresTest'), tasks.named('backendCoverageReport'), tasks.named('bootJar')
+    dependsOn tasks.named('test'), tasks.named('postgresTest'), tasks.named('backendCoverageReport'), tasks.named('backendCoverageVerification'), tasks.named('bootJar')
 }
 
 // Ensayo operativo optativo: no forma parte del JAR ni de la suite unitaria.

@@ -62,8 +62,10 @@ Reportes HTML locales:
 
 Solo para pruebas locales sin Docker: `gradlew.bat -p Backend test jacocoTestReport`. Su cobertura separada queda en `build/reports/jacoco/test/html/index.html`; no acredita PostgreSQL.
 
-Resultado registrado: 63 pruebas locales y 8 PostgreSQL aprobadas, sin omisiones. Cobertura combinada: 83,09 % de lineas y 65,95 % de ramas. No se mezcla con Android ni React. Los reportes son reproducibles y la medicion no acredita servicios reales de Cognito o EC2.
+Resultado registrado: 84 pruebas locales y 8 PostgreSQL aprobadas, sin omisiones. Cobertura combinada: 87,70 % de lineas y 84,76 % de ramas. No se mezcla con Android ni React. Los reportes son reproducibles y la medicion no acredita servicios reales de Cognito o EC2.
 
 Guia para ejecutar, interpretar y presentar resultados: [pruebas y cobertura del backend](../docs/29-PRUEBAS-Y-COBERTURA-BACKEND.md).
 
 Detalle de la reorganizacion y limites: [arquitectura y OpenAPI](../docs/28-ARQUITECTURA-BACKEND-Y-OPENAPI.md).
+
+El control `backendCoverageVerification`, incluido en `backendCheck`, exige al menos 80 % de líneas y 80 % de ramas de todo main, sin exclusiones manuales.
