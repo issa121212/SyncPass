@@ -1,0 +1,305 @@
+{
+  "date": "2026-12-02",
+  "timezone": "America/Santiago",
+  "base_develop": "41102f4a795d3bc400f7973be60b63d1ca0507ce",
+  "command": ".\\Backend\\gradlew.bat -p Backend backendCheck --console=plain",
+  "jacoco_version": "0.8.16",
+  "testcontainers_version": "1.21.4",
+  "database": "Disposable PostgreSQL 16-alpine in Docker; Flyway V1-V6; no EC2 or external database",
+  "production_source_changed": false,
+  "suites": {
+    "test": {
+      "tests": 84,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": [
+        {
+          "class": "com.duoc.cursos.CursosApplicationTests",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.exception.BusinessErrorContractTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.integration.CognitoAuthGatewayTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.integration.CognitoProfileContractTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.mapper.ApiMapperTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.AttendanceBoundaryTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.AttendanceFlowIntegrationTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.AuthPolicyTest",
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.EventoAttendanceTest",
+          "tests": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.InscripcionServiceTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.OpenApiIntegrationTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.OpenApiProtectedTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.PerfilUsuarioWriterTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.ProyectoCrudIntegrationTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.PublicCodeAllocatorTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.SecurityBoundaryIntegrationTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.SyncBatchTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.TokenPolicyTest",
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.UsuarioCognitoNameTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.UsuarioPresentationTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.WebCorsPolicyTest",
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.WebReceptionIntegrationTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.WebReceptionPolicyTest",
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    "postgresTest": {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "classes": [
+        {
+          "class": "com.duoc.cursos.service.PostgresAttendanceIntegrationTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.PostgresBusinessFlowIntegrationTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.PostgresCrudIntegrationTest",
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        {
+          "class": "com.duoc.cursos.service.PostgresIdentityIntegrationTest",
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    }
+  },
+  "coverage": {
+    "INSTRUCTION": {
+      "covered": 4847,
+      "missed": 695,
+      "total": 5542,
+      "percent": 87.4594
+    },
+    "BRANCH": {
+      "covered": 356,
+      "missed": 64,
+      "total": 420,
+      "percent": 84.7619
+    },
+    "LINE": {
+      "covered": 913,
+      "missed": 128,
+      "total": 1041,
+      "percent": 87.7041
+    },
+    "COMPLEXITY": {
+      "covered": 369,
+      "missed": 112,
+      "total": 481,
+      "percent": 76.7152
+    },
+    "METHOD": {
+      "covered": 210,
+      "missed": 57,
+      "total": 267,
+      "percent": 78.6517
+    },
+    "CLASS": {
+      "covered": 67,
+      "missed": 6,
+      "total": 73,
+      "percent": 91.7808
+    }
+  },
+  "coverage_scope": "All sourceSets.main classes. No manual class exclusions; normal JaCoCo generated-bytecode filters apply. Combined test + postgresTest data.",
+  "baseline_local_only": {
+    "INSTRUCTION": {
+      "covered": 3633,
+      "missed": 1909
+    },
+    "BRANCH": {
+      "covered": 235,
+      "missed": 185
+    },
+    "LINE": {
+      "covered": 680,
+      "missed": 361
+    },
+    "COMPLEXITY": {
+      "covered": 244,
+      "missed": 237
+    },
+    "METHOD": {
+      "covered": 168,
+      "missed": 99
+    },
+    "CLASS": {
+      "covered": 58,
+      "missed": 15
+    }
+  },
+  "source_fingerprints": {
+    "src/main": "57b6fa15ec11c0307d6c044678cf1c01da5d6084848c4092cb359a5f43895b4c",
+    "src/test": "6a3ef3ffb902875b3b106d8096316cc362537e9248de4dd3c7579e87fadba577",
+    "build.gradle": "a8d043333d93c526363f8ce0614584a94f286743719f9c0c1ad7f7365b56ba31"
+  },
+  "boot_jar_sha256": {
+    "cursos-1.6.0.jar": "d5501ac6e230f5277f630ffa068787f7f54ddb2256419b232df45b82924d9d1e"
+  },
+  "limits": [
+    "Cognito SDK/profile and JWT controlled, no live AWS authentication",
+    "MockMvc in-process HTTP, no API Gateway/Nginx network",
+    "No EC2 deployment, production writes or PostgreSQL production access",
+    "Two concurrent creation requests; not a load benchmark",
+    "Coverage not mixed with Android or React"
+  ],
+  "minimum_coverage": {
+    "LINE": 80,
+    "BRANCH": 80,
+    "scope": "All main; combined test + postgresTest",
+    "task": "backendCoverageVerification",
+    "gate_passed": true,
+    "negative_control": "Temporary init script requiring 100% LINE failed as expected; not committed"
+  }
+}

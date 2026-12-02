@@ -39,6 +39,8 @@ Documentación técnica y funcional de SyncPass Android y su backend compartido.
 
 29. [Arquitectura del backend y OpenAPI](28-ARQUITECTURA-BACKEND-Y-OPENAPI.md).
 
+30. [Pruebas, PostgreSQL desechable y cobertura del backend](29-PRUEBAS-Y-COBERTURA-BACKEND.md).
+
 ## Cómo interpretar el alcance
 
 Los documentos describen las funcionalidades de la entrega: autenticación Cognito, dashboards por rol, CRUD de proyectos y eventos mediante API, recintos locales, inscripciones, asistencia mediante QR, encuestas y sincronización de operaciones. La documentación presenta el sistema desde la perspectiva de quien lo utiliza, ejecuta o mantiene, sin depender del estado temporal de las ramas de desarrollo.

@@ -46,12 +46,26 @@ Fuera del perfil local, la documentacion requiere autenticacion por defecto (`OP
 
 ## Pruebas
 
+Con Docker Desktop iniciado (motor Linux), desde la raiz del repositorio:
+
 ```powershell
-.\Backend\gradlew.bat -p Backend test bootJar
+.\Backend\gradlew.bat -p Backend backendCheck
 ```
 
-Reporte HTML: `Backend/build/reports/tests/test/index.html`.
+Ejecuta las pruebas locales, la integracion con PostgreSQL desechable, el reporte combinado JaCoCo y bootJar. No necesita EC2, cuentas Cognito, TEST_POSTGRES_URL ni datos reales. Si Docker no esta disponible, la comprobacion PostgreSQL falla en lugar de omitirla silenciosamente.
 
-Las pruebas incluyen reglas con colaboradores falsos, contratos de errores, mappers, seguridad, integracion H2 y OpenAPI con MockMvc. Las pruebas especificas PostgreSQL necesitan `TEST_POSTGRES_URL` o Docker segun su clase; sin esos recursos quedan omitidas. H2 no reemplaza esa comprobacion.
+Reportes HTML locales:
+
+- `Backend/build/reports/tests/test/index.html`: pruebas locales (JUnit, mocks y H2/MockMvc).
+- `Backend/build/reports/tests/postgresTest/index.html`: PostgreSQL real con Flyway/JPA.
+- `Backend/build/reports/jacoco/backend/html/index.html`: cobertura combinada del codigo de main.
+
+Solo para pruebas locales sin Docker: `gradlew.bat -p Backend test jacocoTestReport`. Su cobertura separada queda en `build/reports/jacoco/test/html/index.html`; no acredita PostgreSQL.
+
+Resultado registrado: 84 pruebas locales y 8 PostgreSQL aprobadas, sin omisiones. Cobertura combinada: 87,70 % de lineas y 84,76 % de ramas. No se mezcla con Android ni React. Los reportes son reproducibles y la medicion no acredita servicios reales de Cognito o EC2.
+
+Guia para ejecutar, interpretar y presentar resultados: [pruebas y cobertura del backend](../docs/29-PRUEBAS-Y-COBERTURA-BACKEND.md).
 
 Detalle de la reorganizacion y limites: [arquitectura y OpenAPI](../docs/28-ARQUITECTURA-BACKEND-Y-OPENAPI.md).
+
+El control `backendCoverageVerification`, incluido en `backendCheck`, exige al menos 80 % de líneas y 80 % de ramas de todo main, sin exclusiones manuales.
