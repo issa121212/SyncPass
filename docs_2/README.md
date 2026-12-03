@@ -13,3 +13,5 @@ Este directorio conserva material que no forma parte de los ocho documentos prin
 - [evidence/](evidence/): resultados y capturas conservados. Son evidencia de su ejecución fechada, no una afirmación de ejecución durante esta reorganización.
 
 Los enlaces de los documentos heredados se mantienen para consulta. Si una guía contradice los ocho documentos de `docs/`, prevalece la documentación principal y se debe contrastar con el código antes de ejecutar cambios.
+
+- [30-DESPLIEGUE-FINAL-BACKEND.md](30-DESPLIEGUE-FINAL-BACKEND.md): actualización de EC2, respaldo, conservación de datos y Swagger público.
