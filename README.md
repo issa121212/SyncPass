@@ -31,9 +31,9 @@ Abra `Android/`, espere Gradle Sync, seleccione la configuración Android `SyncP
 
 La trazabilidad de pantallas y Figma se mantiene en
 [`docs_2/32-VALIDACION-FINAL-ANDROID.md`](docs_2/32-VALIDACION-FINAL-ANDROID.md).
-Los enlaces definitivos al diseño y al prototipo navegable siguen pendientes de
-ser proporcionados por el equipo; las capturas existentes son referencias, no
-un prototipo de Figma.
+El equipo proporcionó el [prototipo Android en Figma Make](https://www.figma.com/make/XRSBaaciz04hOXFUU4plPC/mockup-app).
+Su acceso para el evaluador y la correspondencia de pantallas están pendientes
+de comprobación. Las capturas existentes se conservan como referencias reales.
 
 ## Límites relevantes
 

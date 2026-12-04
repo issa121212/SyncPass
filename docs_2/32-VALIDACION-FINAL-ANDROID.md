@@ -73,5 +73,12 @@ Hilt como composición.
 
 Las capturas y el prompt se conservan en `docs_2/prototypes/android/`. Son
 referencias reales, no la prueba de un prototipo ni de todas las operaciones
-backend. El equipo debe proporcionar los enlaces definitivos al diseño y al
-prototipo navegable; no se inventaron enlaces ni se conectó Figma al backend.
+backend.
+
+El 3 de diciembre de 2026 el equipo proporcionó el
+[prototipo Android en Figma Make](https://www.figma.com/make/XRSBaaciz04hOXFUU4plPC/mockup-app).
+La herramienta de lectura web no pudo abrirlo, por lo que no se afirma acceso
+sin permisos, navegación validada ni fidelidad a la app. No se recibió un
+enlace separado al archivo de diseño editable. Las celdas «No proporcionado»
+de la matriz se refieren a los frames específicos, todavía sin identificar;
+el enlace general ya está disponible. No se conectó Figma al backend.

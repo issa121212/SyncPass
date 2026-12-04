@@ -10,7 +10,9 @@ Los campos y acciones usan etiquetas Compose y foco normal del sistema; la revis
 
 La trazabilidad por vista, rol y archivo real se registra en
 [`docs_2/32-VALIDACION-FINAL-ANDROID.md`](../docs_2/32-VALIDACION-FINAL-ANDROID.md).
-Los enlaces a Figma serán agregados por el equipo en `docs_2/prototypes/android/`;
-esta documentación no inventa ni presupone un enlace disponible. Las capturas
-de ese directorio son referencias reales y el prompt solicita sustituir datos
-personales y QR por datos ficticios en cualquier prototipo futuro.
+El [prototipo Android proporcionado por el equipo en Figma Make](https://www.figma.com/make/XRSBaaciz04hOXFUU4plPC/mockup-app)
+queda enlazado como referencia; están pendientes su acceso de evaluación y el
+contraste de pantallas con la implementación. El enlace al archivo de diseño
+editable no se recibió por separado. Las capturas de `docs_2/prototypes/android/`
+son referencias reales y el prompt solicita sustituir datos personales y QR
+por datos ficticios en el prototipo.
