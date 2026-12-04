@@ -1,4 +1,7 @@
 import java.util.Properties
+import java.util.Locale
+import org.gradle.testing.jacoco.tasks.JacocoReport
+import org.gradle.testing.jacoco.plugins.JacocoTaskExtension
 
 // On a fresh extraction the IDE configures Gradle before Before Launch can copy .env.
 // The example contains PUBLIC endpoints/client identifiers, never tokens or secrets.
@@ -29,12 +32,45 @@ val cognitoLogout: String = envOr("COGNITO_LOGOUT_URI", cognitoRedirect)
 val cognitoScopes: String = envOr("COGNITO_SCOPES", "email openid phone")
 
 plugins {
+    alias(libs.plugins.hilt)
+    jacoco
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
 }
 
+jacoco {
+    toolVersion = "0.8.14"
+}
+
+tasks.withType<Test>().configureEach {
+    extensions.configure<JacocoTaskExtension> {
+        // Robolectric carga las clases de la app sin ubicación de código fuente.
+        isIncludeNoLocationClasses = true
+    }
+}
+
 android {
+    sourceSets.getByName("test").kotlin.directories.add("src/sharedTest/java")
+    sourceSets.getByName("androidTest").kotlin.directories.add("src/sharedTest/java")
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all {
+                it.jvmArgs(
+                    "--add-opens=java.base/java.lang=ALL-UNNAMED",
+                    "--add-opens=java.base/java.util=ALL-UNNAMED",
+                    "--add-opens=java.base/java.io=ALL-UNNAMED",
+                    "--add-opens=java.base/java.net=ALL-UNNAMED",
+                    "--add-opens=java.base/java.security=ALL-UNNAMED",
+                    "--add-opens=java.base/java.text=ALL-UNNAMED",
+                    "--add-opens=java.base/jdk.internal.access=ALL-UNNAMED",
+                    "--add-opens=java.desktop/java.awt.font=ALL-UNNAMED",
+                    "--add-opens=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED",
+                )
+            }
+        }
+    }
     namespace = "com.rojas.syncpass"
     compileSdk {
         version = release(37)
@@ -62,6 +98,8 @@ android {
 
     buildTypes {
         debug {
+            enableUnitTestCoverage = true
+            enableAndroidTestCoverage = providers.gradleProperty("syncpassInstrumentedCoverage").orNull == "true"
             if (providers.gradleProperty("syncpassTestInstall").orNull == "true") {
                 applicationIdSuffix = ".validation"
             }
@@ -84,6 +122,14 @@ android {
 }
 
 dependencies {
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.robolectric)
+    implementation(libs.maplibre.android)
+    implementation(libs.hilt.android)
+    implementation(libs.hilt.viewmodel.compose)
+    ksp(libs.hilt.compiler)
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
@@ -130,8 +176,59 @@ dependencies {
     implementation(libs.mlkit.barcode.scanning)
 }
 
+val verifyDebugUnitTestCoverage = tasks.register("verifyDebugUnitTestCoverage") {
+    group = "verification"
+    description = "Exige al menos 70 % de líneas en la suite local JUnit, sin cobertura instrumentada."
+    dependsOn("createDebugUnitTestCoverageReport")
+    val report = layout.buildDirectory.file("reports/coverage/test/debug/report.xml")
+    inputs.file(report)
+    inputs.property("minimumLineCoveragePercent", 70)
+    doLast {
+        val factory = javax.xml.parsers.DocumentBuilderFactory.newInstance().apply {
+            setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false)
+            setFeature("http://xml.org/sax/features/external-general-entities", false)
+            setFeature("http://xml.org/sax/features/external-parameter-entities", false)
+        }
+        val root = factory.newDocumentBuilder().parse(report.get().asFile).documentElement
+        val counter = (0 until root.childNodes.length).mapNotNull {
+            root.childNodes.item(it) as? org.w3c.dom.Element
+        }.single { it.tagName == "counter" && it.getAttribute("type") == "LINE" }
+        val covered = counter.getAttribute("covered").toLong()
+        val total = covered + counter.getAttribute("missed").toLong()
+        check(total > 0 && covered * 100 >= total * 70) {
+            "Cobertura local insuficiente: $covered/$total líneas. Mínimo requerido: 70 %."
+        }
+        logger.lifecycle("Cobertura local JUnit: {} % ({}/{} líneas); mínimo: 70 %.",
+            String.format(Locale.ROOT, "%.2f", covered * 100.0 / total), covered, total)
+    }
+}
+
+tasks.named("check") { dependsOn(verifyDebugUnitTestCoverage) }
+
 kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
+    }
+}
+
+if (providers.gradleProperty("syncpassInstrumentedCoverage").orNull == "true") {
+    val unitCoverage = layout.buildDirectory.file("outputs/unit_test_code_coverage/debugUnitTest/testDebugUnitTest.exec")
+    val deviceCoverage = fileTree(layout.buildDirectory.dir("outputs/code_coverage/debugAndroidTest")) {
+        include("**/*.ec")
+    }
+    tasks.register<JacocoReport>("syncPassDebugCoverageReport") {
+        group = "verification"
+        description = "Combina la cobertura unitaria e instrumentada del módulo Android :app."
+        dependsOn("createDebugUnitTestCoverageReport", "createDebugAndroidTestCoverageReport")
+        executionData.setFrom(unitCoverage, deviceCoverage)
+        classDirectories.setFrom(
+            layout.buildDirectory.dir("intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes"),
+            layout.buildDirectory.dir("intermediates/javac/debug/compileDebugJavaWithJavac/classes"),
+        )
+        sourceDirectories.setFrom("src/main/java")
+        reports {
+            html.required.set(true)
+            xml.required.set(true)
+        }
     }
 }

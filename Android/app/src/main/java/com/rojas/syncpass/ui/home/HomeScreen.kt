@@ -12,6 +12,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -39,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import com.rojas.syncpass.core.util.FechaUtils
 import com.rojas.syncpass.domain.model.Evento
 import com.rojas.syncpass.domain.model.Proyecto
+import com.rojas.syncpass.ui.components.CodigoPublicoLabel
 import com.rojas.syncpass.ui.components.QrDialog
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -71,10 +76,11 @@ fun HomeScreen(
     ) -> Unit,
     onLimpiarMensaje: () -> Unit,
     onAdministrar: () -> Unit = {},
+    onFiltrarEstado: (FiltroEstadoEvento) -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
-    var mostrarProyecto by remember { mutableStateOf(false) }
-    var mostrarEvento by remember { mutableStateOf(false) }
+    var mostrarProyecto by rememberSaveable { mutableStateOf(false) }
+    var mostrarEvento by rememberSaveable { mutableStateOf(false) }
     var mostrarQr by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.mensaje, state.error) {
@@ -145,22 +151,28 @@ fun HomeScreen(
                 }
             }
             item {
-                Text("Eventos y talleres", style = MaterialTheme.typography.titleLarge)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("Eventos y talleres", style = MaterialTheme.typography.titleLarge)
+                    FiltroEventos(state.filtroEstado, onFiltrarEstado)
+                    Text("${state.eventosVisibles.size} ${if (state.eventosVisibles.size == 1) "evento" else "eventos"}",
+                        style = MaterialTheme.typography.bodySmall)
+                }
             }
 
-            if (state.eventos.isEmpty()) {
+            if (state.eventosVisibles.isEmpty()) {
                 item {
                     Text(
-                        "No hay eventos guardados. Actualiza cuando tengas conexión.",
+                        if (state.eventos.isEmpty()) "No hay eventos guardados. Actualiza cuando tengas conexión."
+                        else "No hay eventos con estado ${state.filtroEstado.etiqueta.lowercase()}.",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             } else {
                 items(
-                    count = state.eventos.size,
-                    key = { index -> "evento_${state.eventos[index].id}" },
+                    count = state.eventosVisibles.size,
+                    key = { index -> "evento_${state.eventosVisibles[index].id}" },
                 ) { index ->
-                    val evento = state.eventos[index]
+                    val evento = state.eventosVisibles[index]
                     EventoCard(evento = evento, esDocente = state.esDocente, onClick = {
                         onEventClick(evento.id)
                     })
@@ -191,7 +203,7 @@ fun HomeScreen(
     }
     if (mostrarEvento) {
         EventoDialog(
-            proyectos = state.proyectos.filter { com.rojas.syncpass.domain.model.puedeGestionarProyecto(it, state.perfil) },
+            proyectos = state.proyectos.filter { it.syncState != "RECHAZADO" && com.rojas.syncpass.domain.model.puedeGestionarProyecto(it, state.perfil) },
             recintos = state.recintos,
             onDismiss = { mostrarEvento = false },
             onGuardar = onCrearEvento,
@@ -233,9 +245,10 @@ private fun Encabezado(
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
-                if (state.pendientes == 0) "Todo sincronizado" else "${state.pendientes} operaciones pendientes",
+                if (state.pendientes == 0 && state.totalRechazadas == 0) "Todo sincronizado"
+                else "${state.pendientes} pendientes · ${state.totalRechazadas} rechazadas",
                 style = MaterialTheme.typography.bodySmall,
-                color = if (state.pendientes == 0) {
+                color = if (state.pendientes == 0 && state.totalRechazadas == 0) {
                     MaterialTheme.colorScheme.onPrimaryContainer
                 } else {
                     MaterialTheme.colorScheme.error
@@ -246,8 +259,8 @@ private fun Encabezado(
                     Button(onClick = onQrClick) { Text("Mi QR") }
                 }
                 if (state.esDocente) {
-                    Button(onClick = onNuevoProyecto) { Text("Nuevo proyecto") }
-                    OutlinedButton(onClick = onNuevoEvento) { Text("Nuevo evento") }
+                    Button(onClick = onNuevoProyecto, enabled = !state.creando) { Text("Nuevo proyecto") }
+                    OutlinedButton(onClick = onNuevoEvento, enabled = !state.creando) { Text("Nuevo evento") }
                 }
             }
         }
@@ -257,7 +270,7 @@ private fun Encabezado(
 @Composable
 private fun EventoCard(evento: Evento, esDocente: Boolean, onClick: () -> Unit) {
     Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = Modifier.fillMaxWidth().clickable(enabled = evento.id > 0, onClick = onClick),
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(
@@ -268,8 +281,13 @@ private fun EventoCard(evento: Evento, esDocente: Boolean, onClick: () -> Unit) 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(evento.nombre, style = MaterialTheme.typography.titleMedium)
                     Text(evento.proyectoNombre, style = MaterialTheme.typography.bodySmall)
+                    CodigoPublicoLabel(evento.codigoPublico, evento.syncState)
                 }
                 EstadoChip(evento.estado)
+            }
+            if (evento.syncState != "CONFIRMADO") {
+                Text("${evento.syncState}: ${evento.syncError ?: "Se enviará al sincronizar"}", style = MaterialTheme.typography.bodySmall)
+                evento.descripcion?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
             }
             Text(FechaUtils.mostrar(evento.fechaHora), style = MaterialTheme.typography.bodyMedium)
             val lugar = listOfNotNull(evento.recinto, evento.direccion).joinToString(" · ")
@@ -300,12 +318,14 @@ private fun ProyectoCard(proyecto: Proyecto) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(proyecto.nombre, style = MaterialTheme.typography.titleMedium)
+            CodigoPublicoLabel(proyecto.codigoPublico, proyecto.syncState)
             proyecto.areaTematica?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
             proyecto.unidadVecinal?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
             if (!proyecto.responsableNombre.isNullOrBlank()) {
                 Text("Responsable: ${proyecto.responsableNombre}", style = MaterialTheme.typography.bodySmall)
             }
             EstadoChip(proyecto.estado)
+            if (proyecto.syncState != "CONFIRMADO") Text("${proyecto.syncState}: ${proyecto.syncError ?: "Se enviará al sincronizar"}", style = MaterialTheme.typography.bodySmall)
         }
     }
 }
@@ -335,5 +355,23 @@ private fun Etiqueta(texto: String) {
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
             style = MaterialTheme.typography.labelSmall,
         )
+    }
+}
+
+@Composable
+private fun FiltroEventos(seleccion: FiltroEstadoEvento, onSeleccionar: (FiltroEstadoEvento) -> Unit) {
+    var abierto by rememberSaveable { mutableStateOf(false) }
+    Box(Modifier.fillMaxWidth()) {
+        OutlinedButton(onClick = { abierto = true }, modifier = Modifier.fillMaxWidth()) {
+            Text("Estado: ${seleccion.etiqueta} ▾")
+        }
+        DropdownMenu(expanded = abierto, onDismissRequest = { abierto = false }) {
+            FiltroEstadoEvento.entries.forEach { opcion ->
+                DropdownMenuItem(text = { Text(opcion.etiqueta) }, onClick = {
+                    abierto = false
+                    onSeleccionar(opcion)
+                })
+            }
+        }
     }
 }

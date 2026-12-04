@@ -13,7 +13,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.rojas.syncpass.core.util.FormatoFechaHora
 import com.rojas.syncpass.domain.model.*
-import com.rojas.syncpass.ui.components.FechaCampo
+import com.rojas.syncpass.ui.components.atoms.SyncPassButton
+import com.rojas.syncpass.ui.components.molecules.FechaHoraFields
 
 /** Small steps keep the primary actions visible; scrolling remains available for large text/IME. */
 @Composable
@@ -40,6 +41,9 @@ fun EventoEditorDialog(
     var longitud by rememberSaveable { mutableStateOf(inicial?.longitud?.toString().orEmpty()) }
     var radio by rememberSaveable { mutableStateOf((inicial?.radioMetros ?: 200).toString()) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
+    var mostrarMapa by rememberSaveable { mutableStateOf(false) }
+    var mapaId by rememberSaveable { mutableStateOf("") }
+    var coordenadasAvanzadas by rememberSaveable { mutableStateOf(false) }
     val scroll = rememberScrollState()
     LaunchedEffect(paso) { scroll.scrollTo(0) }
 
@@ -72,7 +76,10 @@ fun EventoEditorDialog(
                                 enabled = !guardando, role = androidx.compose.ui.semantics.Role.RadioButton,
                                 onClick = { proyectoId = item.id }), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                                 RadioButton(selected = proyectoId == item.id, onClick = null, enabled = !guardando)
-                                Text(item.nombre, modifier = Modifier.padding(start = 8.dp))
+                                Column(modifier = Modifier.padding(start = 8.dp)) {
+                                    Text(item.nombre)
+                                    com.rojas.syncpass.ui.components.CodigoPublicoLabel(item.codigoPublico, item.syncState)
+                                }
                             }
                         }
                         CampoEvento("Nombre *", nombre, { nombre = it }, !guardando)
@@ -81,10 +88,9 @@ fun EventoEditorDialog(
                             modifier = Modifier.fillMaxWidth())
                     }
                     1 -> {
-                        // FechaCampo provides the automatic separators already used by Android.
+                        // The molecule keeps the automatic separators and both draft fields together.
                         if (!guardando) {
-                            FechaCampo(fecha, { fecha = it }, "Fecha (AAAA-MM-DD) *", Modifier.fillMaxWidth())
-                            FechaCampo(hora, { hora = it }, "Hora (HH:MM) *", Modifier.fillMaxWidth(), hora = true)
+                            FechaHoraFields(fecha, hora, { fecha = it }, { hora = it }, enabled = true)
                         } else Text("$fecha · $hora")
                         CampoEvento("Cupos (0 = sin límite)", cupos, { cupos = it }, !guardando, KeyboardType.Number)
                         if (inicial != null) SelectorEvento("Estado", estado.replace('_', ' '), estadosEvento.map { it to it.replace('_', ' ') }, !guardando) { estado = it }
@@ -100,7 +106,20 @@ fun EventoEditorDialog(
                         }
                         CampoEvento("Recinto (opcional)", recinto, { recinto = it }, !guardando)
                         CampoEvento("Dirección (opcional)", direccion, { direccion = it }, !guardando)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(enabled = !guardando, onClick = {
+                            mapaId = java.util.UUID.randomUUID().toString()
+                            mostrarMapa = true
+                        }) {
+                            Text(if (latitud.isBlank() && longitud.isBlank()) "Elegir zona en mapa" else "Revisar zona en mapa")
+                        }
+                        if (latitud.isNotBlank() && longitud.isNotBlank()) {
+                            Text("Zona seleccionada · Radio de $radio m", style = MaterialTheme.typography.bodyMedium)
+                            TextButton(enabled = !guardando, onClick = { latitud = ""; longitud = "" }) { Text("Quitar ubicación") }
+                        }
+                        TextButton(enabled = !guardando, onClick = { coordenadasAvanzadas = !coordenadasAvanzadas }) {
+                            Text(if (coordenadasAvanzadas) "Ocultar coordenadas avanzadas" else "Coordenadas avanzadas")
+                        }
+                        if (coordenadasAvanzadas) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Box(Modifier.weight(1f)) { CampoEvento("Latitud", latitud, { latitud = it }, !guardando, KeyboardType.Decimal) }
                             Box(Modifier.weight(1f)) { CampoEvento("Longitud", longitud, { longitud = it }, !guardando, KeyboardType.Decimal) }
                         }
@@ -113,7 +132,8 @@ fun EventoEditorDialog(
             }
         },
         confirmButton = {
-            Button(enabled = !guardando && proyectos.isNotEmpty(), onClick = {
+            SyncPassButton(text = if (paso < 2) "Siguiente" else "Guardar", loading = guardando,
+                enabled = proyectos.isNotEmpty(), onClick = {
                 error = null
                 runCatching {
                     validarPaso()
@@ -129,12 +149,29 @@ fun EventoEditorDialog(
                     input.validar()
                     onGuardar(input)
                 }.onFailure { error = it.message ?: "Revisa los datos del evento" }
-            }) { Text(if (guardando) "Guardando…" else if (paso < 2) "Siguiente" else "Guardar") }
+            })
         },
         dismissButton = {
             if (paso > 0) TextButton(enabled = !guardando, onClick = { paso--; error = null }) { Text("Atrás") }
         },
     )
+    if (mostrarMapa) {
+        val lat = latitud.toDoubleOrNull()
+        val lon = longitud.toDoubleOrNull()
+        val point = if (lat != null && lon != null) GeoPoint(lat, lon).takeIf { runCatching { it.validate() }.isSuccess } else null
+        EventLocationDialog(
+            dialogId = mapaId,
+            initialPoint = point,
+            initialRadius = radio.toIntOrNull()?.takeIf { it in 1..50_000 } ?: 200,
+            onDismiss = { mostrarMapa = false },
+            onConfirm = { zone ->
+                latitud = zone.center.latitude.toString()
+                longitud = zone.center.longitude.toString()
+                radio = zone.radiusMeters.toString()
+                mostrarMapa = false
+            },
+        )
+    }
 }
 
 @Composable

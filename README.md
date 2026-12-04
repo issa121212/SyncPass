@@ -1,50 +1,42 @@
-# SyncPass
+# SyncPass Android
 
-Versión Android: **1.7.0**, versionCode **10**.
+Cliente Android de SyncPass para gestionar proyectos comunitarios, eventos, inscripciones, asistencia mediante QR y encuestas. Es un MVP académico basado en el caso conservado en [docs_2/caso.md](docs_2/caso.md). Comparte API con la aplicación web; el código del backend revisado está en [Backend/](Backend/).
 
-Aplicación Android para organizar proyectos comunitarios y eventos, inscribir participantes, registrar asistencia mediante QR y recoger encuestas. Proyecto académico basado en la problemática de [caso.md](docs/caso.md).
+## Funcionalidades principales
 
-El frontend móvil utiliza Kotlin y Jetpack Compose; el backend utiliza Java, Spring Boot y PostgreSQL, y está desplegado en Amazon EC2. La misma API sirve a Android y a SyncPassWeb, que tiene su propio repositorio y despliegue.
+- Inicio y cierre de sesión mediante Amazon Cognito.
+- Vistas y acciones según rol: docencia, recepción/voluntariado, participante y administración.
+- Gestión remota de proyectos y eventos; gestión local de recintos.
+- Inscripción, credencial QR, recepción autorizada y encuesta posterior a presencia.
+- Caché Room, cola de operaciones y creación offline de proyectos/eventos con UUID.
+- Validación de ubicación para recepción Android cuando el evento tiene zona.
 
-## Funcionalidades
+## Requisitos y ejecución
 
-- Inicio y cierre de sesión con Amazon Cognito; saludo con el nombre de la persona.
-- Inicio adaptado a docente, estudiante/voluntario y participante.
-- CRUD de proyectos mediante la API, con autorización por rol y responsable.
-- CRUD de eventos mediante la API y cancelación conservando historial.
-- CRUD de recintos exclusivamente local con Room.
-- Inscripciones, QR del participante, escaneo por recepción y encuestas.
-- Catálogo local y cola de operaciones concretas para trabajo con conectividad intermitente.
-- Fecha y hora separadas con formato automático; editor de eventos en tres pasos.
+Se requiere Android Studio, SDK Android 37 y un JDK compatible con Gradle. La validación Android registrada el 4 de diciembre utilizó JDK 25; el backend declara por separado toolchain Java 21. El SDK de compilación no obliga a usar un emulador Android 37: la app tiene minSdk 24 y el ensayo de login reciente utilizó Android 15. Abra **Android/** como proyecto, copie `Android/.env.example` a `Android/.env` solo si necesita sobrescribir valores públicos y configure `API_BASE_URL` con barra final. Los valores Cognito de issuer, client ID, callback y logout deben coincidir con el App Client autorizado; no incluya tokens, claves ni contraseñas en el archivo.
 
-## Alcance de esta documentación
-
-Describe la entrega de SyncPass Android y su backend compartido, incluyendo el CRUD de proyectos y eventos por API, el CRUD local de recintos, las inscripciones, la asistencia mediante QR y las encuestas. Incluye arquitectura, operación, pruebas y límites del MVP académico.
-
-## Organización
-
-```text
-Android/           Aplicación :app y módulo :cognito-auth
-Backend/           Copia del backend compartido en este repositorio
-docs/              Documentación única del sistema
-PREPARAR_RUN.ps1   Preparación del entorno de ejecución local
-```
-
-El backend también se identifica en el trabajo como **fs2-api**, carpeta independiente del equipo. Aquí su código está en `Backend/`: los comandos y enlaces usan ese nombre real. No se presupone que cualquier copia de fs2-api tenga exactamente la misma revisión.
-
-## Arranque rápido
-
-1. Instalar Android Studio, SDK Android 37 y un JDK compatible; para las comprobaciones se utilizó JDK 21.
-2. Abrir la carpeta `Android/`, no la raíz completa como proyecto Android.
-3. Crear `Android/.env` a partir de `Android/.env.example` si se necesita personalizar la configuración. El build puede leer el ejemplo cuando no existe `.env`.
-4. Comprobar Cognito y `API_BASE_URL`. La URL debe terminar en `/`.
-5. Sincronizar Gradle, seleccionar `app` o la configuración `SyncPass Local`, elegir dispositivo y pulsar Run.
-6. Iniciar sesión con una cuenta de prueba y su grupo configurado en Cognito.
-
-Con el backend remoto no es necesario ejecutar Java o PostgreSQL en el PC. EC2 y el Learner Lab deben estar activos. Para el backend local, Postgres/H2 y la conexión de dispositivos, consultar [ejecución](docs/06-EJECUCION-Y-DESPLIEGUE.md).
+Abra `Android/`, espere Gradle Sync, seleccione la configuración Android `SyncPass` (o `app`) y un dispositivo, y ejecute Run. La app usa la `API_BASE_URL` configurada; el backend se inicia por sus propios comandos. Para validación local: `./gradlew.bat :app:check` dentro de `Android/`.
 
 ## Documentación
 
-El [índice](docs/README.md) reúne arquitectura, requisitos, permisos, API, sincronización, despliegue, manual, dependencias, pruebas y Gitflow.
+- [Alcance y requisitos](docs/01_SCOPE_AND_REQUIREMENTS.md)
+- [Reglas de negocio](docs/02_BUSINESS_RULES.md)
+- [Casos de uso y flujos](docs/03_USE_CASES_AND_FLOWS.md)
+- [Arquitectura](docs/ARCHITECTURE.md)
+- [Flujo de datos](docs/DATA_FLOW.md)
+- [Persistencia](docs/DATABASE.md)
+- [API](docs/API_ENDPOINTS.md)
+- [Sistema visual](docs/DESIGN_SYSTEM.md)
+- [Índice complementario](docs_2/README.md)
 
-No publicar `.env`, claves PEM, contraseñas ni tokens. Utilizar datos ficticios o anonimizados en las demostraciones y entregas.
+La trazabilidad de pantallas y Figma se mantiene en
+[`docs_2/VIEWS_AND_BACKLOG.md`](docs_2/VIEWS_AND_BACKLOG.md).
+El equipo proporcionó el [prototipo Android en Figma Make](https://www.figma.com/make/XRSBaaciz04hOXFUU4plPC/mockup-app).
+Dentro de ese único enlace se seleccionan las vistas a comparar con las capturas
+de la matriz; no se necesitan enlaces individuales por pantalla. La matriz distingue
+implementación, evidencia pendiente y backlog futuro. El acceso del evaluador y la
+comparación visual se comprueban por separado.
+
+## Límites relevantes
+
+La caché y las operaciones locales no reemplazan la confirmación del backend. La asistencia pendiente no es asistencia confirmada. La recepción Android no aplica la excepción web sin GPS: conserva la política geográfica del backend. PostgreSQL pertenece al backend; Room/SQLite solo existe en el dispositivo.

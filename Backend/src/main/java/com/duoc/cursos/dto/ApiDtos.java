@@ -49,7 +49,8 @@ public final class ApiDtos {
             @Size(max = 160) String unidadVecinal,
             LocalDate fechaInicio,
             LocalDate fechaFin,
-            EstadoProyecto estado
+            EstadoProyecto estado,
+            @Size(max = 64) String clientUuid
     ) {
     }
 
@@ -64,7 +65,8 @@ public final class ApiDtos {
             EstadoProyecto estado,
             UsuarioResumen responsable,
             Instant creadoEn,
-            Instant actualizadoEn
+            Instant actualizadoEn,
+            String codigoPublico
     ) {
     }
 
@@ -79,7 +81,8 @@ public final class ApiDtos {
             @jakarta.validation.constraints.DecimalMin("-90.0") @jakarta.validation.constraints.DecimalMax("90.0") Double latitud,
             @jakarta.validation.constraints.DecimalMin("-180.0") @jakarta.validation.constraints.DecimalMax("180.0") Double longitud,
             @Min(1) @Max(50000) Integer radioMetros,
-            EstadoEvento estado
+            EstadoEvento estado,
+            @Size(max = 64) String clientUuid
     ) {
     }
 
@@ -104,7 +107,8 @@ public final class ApiDtos {
             Instant actualizadoEn,
             Boolean inscrito,
             Boolean esPresente,
-            Boolean encuestaRespondida
+            Boolean encuestaRespondida,
+            String codigoPublico
     ) {
     }
 
@@ -129,7 +133,8 @@ public final class ApiDtos {
             @jakarta.validation.constraints.DecimalMin("-90.0") @jakarta.validation.constraints.DecimalMax("90.0") Double latitud,
             @jakarta.validation.constraints.DecimalMin("-180.0") @jakarta.validation.constraints.DecimalMax("180.0") Double longitud,
             @jakarta.validation.constraints.DecimalMin("0.0") @jakarta.validation.constraints.DecimalMax("100000.0") Double precisionMetros,
-            @Size(max = 64) String clientUuid
+            @Size(max = 64) String clientUuid,
+            Instant ubicacionEn
     ) {
     }
 
@@ -193,7 +198,8 @@ public final class ApiDtos {
             Instant marcadoEn,
             @jakarta.validation.constraints.DecimalMin("-90.0") @jakarta.validation.constraints.DecimalMax("90.0") Double latitud,
             @jakarta.validation.constraints.DecimalMin("-180.0") @jakarta.validation.constraints.DecimalMax("180.0") Double longitud,
-            @jakarta.validation.constraints.DecimalMin("0.0") @jakarta.validation.constraints.DecimalMax("100000.0") Double precisionMetros
+            @jakarta.validation.constraints.DecimalMin("0.0") @jakarta.validation.constraints.DecimalMax("100000.0") Double precisionMetros,
+            Instant ubicacionEn
     ) {
     }
 

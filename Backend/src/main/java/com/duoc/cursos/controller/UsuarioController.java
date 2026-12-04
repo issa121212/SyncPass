@@ -9,6 +9,7 @@ import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+@io.swagger.v3.oas.annotations.tags.Tag(name = "Perfil y credenciales QR")
 @RestController
 @RequestMapping("/api/usuarios")
 public class UsuarioController {

@@ -16,22 +16,42 @@ interface RecintosRepository {
     suspend fun guardarRecinto(item: Recinto): Result<Unit>
     suspend fun eliminarRecinto(id: Long): Result<Unit>
 }
-interface SyncPassOperations : ProyectosRepository, RecintosRepository {
+interface HomeRepository : ProyectosRepository, RecintosRepository {
     val eventos: Flow<List<Evento>>
     val perfil: Flow<Perfil?>
     val pendientes: Flow<Int>
     val rechazadas: Flow<List<OperacionRechazada>>
-    fun observarEvento(id: Long): Flow<Evento?>
     suspend fun refrescar(): Result<Unit>
+    suspend fun sincronizar(): Result<Int>
+    suspend fun crearEvento(request: EventoInput): Result<Evento>
+}
+
+interface ManagementRepository : ProyectosRepository, RecintosRepository {
+    val perfil: Flow<Perfil?>
+}
+
+interface EventDetailRepository {
+    val perfil: Flow<Perfil?>
+    val proyectos: Flow<List<Proyecto>>
+    fun observarEvento(id: Long): Flow<Evento?>
     suspend fun refrescarEvento(id: Long): Result<Evento>
     suspend fun inscribirse(evento: Evento): Result<Unit>
-    suspend fun registrarAsistenciaEscaneo(eventoId: Long, codigoQr: String, latitud: Double?, longitud: Double?, precisionMetros: Double?): Result<Boolean>
     suspend fun guardarEncuesta(eventoId: Long, satisfaccion: Int, utilidad: Int, comentarios: String?): Result<Unit>
-    suspend fun crearEvento(request: EventoInput): Result<Evento>
     suspend fun editarEvento(id: Long, request: EventoInput): Result<Evento>
     suspend fun eliminarEvento(id: Long): Result<Unit>
     suspend fun asistentes(eventoId: Long): Result<List<Asistente>>
     suspend fun encuestas(eventoId: Long): Result<List<EncuestaEvento>>
-    suspend fun sincronizar(): Result<Int>
+}
+
+interface AttendanceRepository {
+    fun observarEvento(id: Long): Flow<Evento?>
+    suspend fun registrarAsistenciaEscaneo(
+        eventoId: Long,
+        codigoQr: String,
+        captura: AttendanceCapture,
+    ): Result<AttendanceOutcome>
+}
+
+interface SyncPassOperations : HomeRepository, ManagementRepository, EventDetailRepository, AttendanceRepository {
     fun cerrarSesionLocal()
 }

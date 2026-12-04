@@ -3,6 +3,8 @@ package com.duoc.cursos.controller;
 import com.duoc.cursos.dto.ApiDtos.*;
 import com.duoc.cursos.service.EncuestaService;
 import com.duoc.cursos.service.EventoService;
+import com.duoc.cursos.service.InscripcionService;
+import com.duoc.cursos.service.AsistenciaService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -10,16 +12,21 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@io.swagger.v3.oas.annotations.tags.Tag(name = "Eventos, inscripción y recepción")
 @RestController
 @RequestMapping("/api/eventos")
 public class EventoController {
 
     private final EventoService eventoService;
     private final EncuestaService encuestaService;
+    private final InscripcionService inscripcionService;
+    private final AsistenciaService asistenciaService;
 
-    public EventoController(EventoService eventoService, EncuestaService encuestaService) {
+    public EventoController(EventoService eventoService, EncuestaService encuestaService, InscripcionService inscripcionService, AsistenciaService asistenciaService) {
         this.eventoService = eventoService;
         this.encuestaService = encuestaService;
+        this.inscripcionService = inscripcionService;
+        this.asistenciaService = asistenciaService;
     }
 
     @GetMapping
@@ -61,31 +68,31 @@ public class EventoController {
     @PostMapping("/inscribirse")
     @PreAuthorize("hasAnyRole('PARTICIPANTE','ESTUDIANTE')")
     public EventoResponse inscribirse(@Valid @RequestBody InscribirseRequest request) {
-        return eventoService.inscribirse(request);
+        return inscripcionService.inscribirse(request);
     }
 
     @GetMapping("/{id}/asistentes")
     @PreAuthorize("hasAnyRole('DOCENTE','ADMIN','VOLUNTARIO')")
     public List<AsistenteResponse> asistentes(@PathVariable Long id) {
-        return eventoService.asistentes(id);
+        return asistenciaService.asistentes(id);
     }
 
     @PostMapping("/{id}/asistencias/escanear")
     @PreAuthorize("hasAnyRole('DOCENTE','ADMIN','VOLUNTARIO')")
     public AsistenciaResponse escanear(@PathVariable Long id, @Valid @RequestBody AsistenciaRequest request) {
-        return eventoService.escanear(id, request);
+        return asistenciaService.escanear(id, request);
     }
 
     @GetMapping("/{id}/asistencias/me")
     @PreAuthorize("hasAnyRole('PARTICIPANTE','ESTUDIANTE')")
     public AsistenciaResponse miAsistencia(@PathVariable Long id) {
-        return eventoService.miAsistencia(id);
+        return asistenciaService.miAsistencia(id);
     }
 
     @PutMapping("/{id}/asistencias/me")
     @PreAuthorize("denyAll()")
     public AsistenciaResponse actualizarMiAsistencia(@PathVariable Long id, @Valid @RequestBody AsistenciaRequest request) {
-        return eventoService.actualizarMiAsistencia(id, request);
+        return asistenciaService.actualizarMiAsistencia(id, request);
     }
 
     @PutMapping("/{id}/encuestas/me")

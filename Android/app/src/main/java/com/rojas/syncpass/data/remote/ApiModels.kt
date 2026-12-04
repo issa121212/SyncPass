@@ -26,6 +26,7 @@ data class ProyectoResponse(
     val responsable: ResponsableResponse? = null,
     val creadoEn: String? = null,
     val actualizadoEn: String? = null,
+    val codigoPublico: String? = null,
 )
 
 data class EventoResponse(
@@ -50,6 +51,7 @@ data class EventoResponse(
     val inscrito: Boolean = false,
     val esPresente: Boolean = false,
     val encuestaRespondida: Boolean = false,
+    val codigoPublico: String? = null,
 )
 
 data class InscripcionResponse(
@@ -119,6 +121,7 @@ data class AsistenciaRequest(
     val longitud: Double? = null,
     val precisionMetros: Double? = null,
     val clientUuid: String? = null,
+    val ubicacionEn: String? = null,
 )
 
 data class EncuestaRequest(
@@ -136,6 +139,7 @@ data class ProyectoRequest(
     val fechaInicio: String? = null,
     val fechaFin: String? = null,
     val estado: String? = "PLANIFICADO",
+    val clientUuid: String? = null,
 )
 
 data class EventoRequest(
@@ -150,7 +154,10 @@ data class EventoRequest(
     val longitud: Double? = null,
     val radioMetros: Int = 200,
     val estado: String? = "PROGRAMADO",
+    val clientUuid: String? = null,
 )
+
+data class CreationCapabilities(val creacionIdempotente: Boolean = false)
 
 data class AsistenciaSyncItem(
     val clientUuid: String,
@@ -160,6 +167,7 @@ data class AsistenciaSyncItem(
     val latitud: Double? = null,
     val longitud: Double? = null,
     val precisionMetros: Double? = null,
+    val ubicacionEn: String? = null,
 )
 
 data class EncuestaSyncItem(

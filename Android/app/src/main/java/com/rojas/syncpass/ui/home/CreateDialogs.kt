@@ -17,7 +17,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
@@ -49,13 +49,13 @@ fun ProyectoDialog(
     guardando: Boolean = false,
     errorGuardado: String? = null,
 ) {
-    var nombre by remember(inicial?.id) { mutableStateOf(inicial?.nombre.orEmpty()) }
-    var descripcion by remember(inicial?.id) { mutableStateOf(inicial?.descripcion.orEmpty()) }
-    var area by remember(inicial?.id) { mutableStateOf(inicial?.areaTematica.orEmpty()) }
-    var unidad by remember(inicial?.id) { mutableStateOf(inicial?.unidadVecinal.orEmpty()) }
-    var inicio by remember(inicial?.id) { mutableStateOf(FormatoFechaHora.digitos(inicial?.fechaInicio.orEmpty(), 8)) }
-    var fin by remember(inicial?.id) { mutableStateOf(FormatoFechaHora.digitos(inicial?.fechaFin.orEmpty(), 8)) }
-    var error by remember { mutableStateOf<String?>(null) }
+    var nombre by rememberSaveable(inicial?.id) { mutableStateOf(inicial?.nombre.orEmpty()) }
+    var descripcion by rememberSaveable(inicial?.id) { mutableStateOf(inicial?.descripcion.orEmpty()) }
+    var area by rememberSaveable(inicial?.id) { mutableStateOf(inicial?.areaTematica.orEmpty()) }
+    var unidad by rememberSaveable(inicial?.id) { mutableStateOf(inicial?.unidadVecinal.orEmpty()) }
+    var inicio by rememberSaveable(inicial?.id) { mutableStateOf(FormatoFechaHora.digitos(inicial?.fechaInicio.orEmpty(), 8)) }
+    var fin by rememberSaveable(inicial?.id) { mutableStateOf(FormatoFechaHora.digitos(inicial?.fechaFin.orEmpty(), 8)) }
+    var error by rememberSaveable { mutableStateOf<String?>(null) }
 
     AlertDialog(
         onDismissRequest = { if (!guardando) onDismiss() },

@@ -50,7 +50,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.rojas.syncpass.core.util.FechaUtils
-import com.rojas.syncpass.core.util.UbicacionHelper
 import com.rojas.syncpass.domain.model.Evento
 import com.rojas.syncpass.domain.model.Asistente
 import com.rojas.syncpass.domain.model.EncuestaEvento
@@ -169,6 +168,7 @@ fun EventoDetalleScreen(
             Text(evento.estado.replace('_', ' '), style = MaterialTheme.typography.labelMedium)
             Text(evento.proyectoNombre, style = MaterialTheme.typography.labelLarge)
             Text(evento.nombre, style = MaterialTheme.typography.headlineSmall)
+            com.rojas.syncpass.ui.components.CodigoPublicoLabel(evento.codigoPublico, evento.syncState)
             Text(FechaUtils.mostrar(evento.fechaHora), style = MaterialTheme.typography.bodyLarge)
             val lugar = listOfNotNull(evento.recinto, evento.direccion).joinToString(" · ")
             if (lugar.isNotBlank()) Text(lugar, style = MaterialTheme.typography.bodyMedium)

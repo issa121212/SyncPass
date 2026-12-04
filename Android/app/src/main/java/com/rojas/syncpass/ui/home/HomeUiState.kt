@@ -8,13 +8,18 @@ data class HomeUiState(
     val perfil: Perfil? = null,
     val proyectos: List<Proyecto> = emptyList(),
     val eventos: List<Evento> = emptyList(),
+    val filtroEstado: FiltroEstadoEvento = FiltroEstadoEvento.TODOS,
+    val eventosVisibles: List<Evento> = eventos,
     val pendientes: Int = 0,
     val recintos: List<com.rojas.syncpass.domain.model.Recinto> = emptyList(),
     val rechazadas: List<com.rojas.syncpass.domain.OperacionRechazada> = emptyList(),
     val cargando: Boolean = false,
+    val creando: Boolean = false,
     val mensaje: String? = null,
     val error: String? = null,
 ) {
+    val totalRechazadas: Int
+        get() = rechazadas.size + proyectos.count { it.syncState == "RECHAZADO" } + eventos.count { it.syncState == "RECHAZADO" }
     private val rolesSet: Set<String>
         get() = perfil?.roles
             ?.split(",")

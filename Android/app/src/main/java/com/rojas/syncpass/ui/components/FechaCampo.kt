@@ -25,10 +25,13 @@ class FechaHoraVisualTransformation(private val hora: Boolean = false) : VisualT
 
 @Composable
 fun FechaCampo(value: String, onValueChange: (String) -> Unit, label: String,
-               modifier: Modifier = Modifier, hora: Boolean = false) {
+               modifier: Modifier = Modifier, hora: Boolean = false, enabled: Boolean = true,
+               error: String? = null) {
     OutlinedTextField(value = value,
         onValueChange = { onValueChange(FormatoFechaHora.digitos(it, if (hora) 4 else 8)) },
         label = { Text(label) }, placeholder = { Text(if (hora) "14:00" else "2026-12-04") },
-        singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        singleLine = true, enabled = enabled, isError = error != null,
+        supportingText = error?.let { { Text(it) } },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         visualTransformation = FechaHoraVisualTransformation(hora), modifier = modifier)
 }

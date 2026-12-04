@@ -15,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 
+@io.swagger.v3.oas.annotations.tags.Tag(name = "Autenticación")
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -32,6 +33,7 @@ public class AuthController {
      * Cognito o por un administrador, nunca por este endpoint.
      */
     @PostMapping("/registro")
+    @ResponseStatus(HttpStatus.CREATED)
     public ResponseEntity<UsuarioResponse> registrar(@Valid @RequestBody RegistroRequest req) {
         return ResponseEntity.status(HttpStatus.CREATED).body(authService.registrar(req.email(), req.password(), req.nombre()));
     }
@@ -47,6 +49,7 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public ResponseEntity<Void> logout(@RequestHeader(value = "Authorization", required = false) String bearerToken) {
         authService.logout(bearerToken);
         return ResponseEntity.noContent().build();

@@ -1,0 +1,100 @@
+{
+  "date": "2026-12-04",
+  "source_revision": "ec995be57a7e115cd31623bd71ec5be09786f845",
+  "apk": {
+    "version": "1.7.0",
+    "version_code": 10,
+    "installation": "update with matching signature; no uninstall or data wipe"
+  },
+  "environments": {
+    "teacher_and_reception": "Moto g82 Android 13",
+    "participants": "SyncPass_API35 Android 15",
+    "backend": "EC2 through API Gateway, ENFORCE retained"
+  },
+  "evidence_kind": "Guided physical actions by the user plus UI inspection and read-only database checks; not an automated end-to-end suite",
+  "teacher_flow": {
+    "registration_confirmed": true,
+    "attendance_confirmed": true,
+    "survey": {
+      "satisfaction": 4,
+      "usefulness": 4,
+      "comment": "Prueba controlada de validacion final QR 0412",
+      "participant_completion_confirmed": true,
+      "teacher_readback_confirmed": true
+    },
+    "geographic_rejection": {
+      "message": "Acércate al centro de la zona y vuelve a intentar el escaneo",
+      "server_registrations_after": 0,
+      "server_attendances_after": 0
+    },
+    "edit": {
+      "confirmed_in_both_devices": true,
+      "date_time_preserved": "2026-12-04T18:00"
+    },
+    "history_delete_blocked": true,
+    "cancellation": {
+      "state": "CANCELADO",
+      "registrations": 1,
+      "attendances": 1,
+      "surveys": 1
+    }
+  },
+  "offline": {
+    "pending_before": 2,
+    "rejected_before": 0,
+    "server_before": {
+      "projects": 0,
+      "events": 0
+    },
+    "server_after_repeated_sync": {
+      "projects": 1,
+      "events": 1,
+      "linked": true
+    },
+    "event_and_project_deleted_via_app": true,
+    "server_remaining_after_cleanup": {
+      "projects": 0,
+      "events": 0
+    },
+    "network_restored": true
+  },
+  "student_reception": {
+    "outside_before": {
+      "registrations": 1,
+      "present": 1
+    },
+    "outside_after": {
+      "registrations": 1,
+      "present": 1
+    },
+    "inside_before": {
+      "registrations": 1,
+      "present": 1
+    },
+    "inside_after": {
+      "registrations": 2,
+      "present": 2
+    },
+    "participant_status": "Presente",
+    "survey_enabled": true,
+    "persisted_geographic_validation": "VALIDADA",
+    "origin": "QR"
+  },
+  "public_operational_checks": {
+    "health": 200,
+    "swagger_ui": 200,
+    "openapi": 200,
+    "private_events_without_token": 401,
+    "private_projects_without_token": 401,
+    "cors_origins": ["https://syncpassweb.vercel.app", "http://localhost:5173"],
+    "database_unchanged_during_deployment": true
+  },
+  "limits": [
+    "Only tested accounts/roles and scenarios are represented; not all role combinations.",
+    "Local geographic rejection does not prove an HTTP request reached the endpoint.",
+    "Accepted attendance was checked in EC2 with geographic status VALIDADA.",
+    "No new Cognito signup, confirmation, password recovery, MFA or group change tested.",
+    "Figma navigation/evaluator access not newly inspected.",
+    "This JSON is a reviewed summary, not a raw test-runner report."
+  ]
+}

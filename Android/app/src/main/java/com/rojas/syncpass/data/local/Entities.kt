@@ -16,6 +16,9 @@ data class ProyectoEntity(
     val responsableNombre: String?,
     val responsableEmail: String?,
     val responsableId: Long? = null,
+    @androidx.room.ColumnInfo(defaultValue = "'CONFIRMADO'") val syncState: String = "CONFIRMADO",
+    val syncError: String? = null,
+    val codigoPublico: String? = null,
 )
 
 @Entity(tableName = "eventos")
@@ -40,6 +43,9 @@ data class EventoEntity(
     val esPresente: Boolean,
     val encuestaRespondida: Boolean,
     val actualizadoEn: String?,
+    @androidx.room.ColumnInfo(defaultValue = "'CONFIRMADO'") val syncState: String = "CONFIRMADO",
+    val syncError: String? = null,
+    val codigoPublico: String? = null,
 )
 
 @Entity(tableName = "perfil")
@@ -73,6 +79,7 @@ data class PendienteEntity(
     val sincronizado: Boolean = false,
     val error: String? = null,
     @androidx.room.ColumnInfo(defaultValue = "0") val rechazado: Boolean = false,
+    val ubicacionEn: String? = null,
 ) {
     companion object {
         const val TIPO_ASISTENCIA_ESCANEO = "ASISTENCIA_ESCANEO"
@@ -92,4 +99,16 @@ data class RecintoEntity(
     val latitud: Double? = null,
     val longitud: Double? = null,
     val radioMetros: Int = 200,
+)
+
+@Entity(tableName = "creaciones", indices = [androidx.room.Index(value = ["clientUuid"], unique = true)])
+data class CreationEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val clientUuid: String,
+    val tipo: String,
+    val payload: String,
+    val proyectoId: Long? = null,
+    val remoteId: Long? = null,
+    val estado: String = "PENDIENTE",
+    val error: String? = null,
 )

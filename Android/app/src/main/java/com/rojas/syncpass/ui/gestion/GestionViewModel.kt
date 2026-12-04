@@ -1,13 +1,17 @@
 package com.rojas.syncpass.ui.gestion
 
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+
 import androidx.lifecycle.*
 import com.rojas.syncpass.domain.model.*
 import com.rojas.syncpass.domain.model.ProyectoInput
-import com.rojas.syncpass.domain.SyncPassOperations
+import com.rojas.syncpass.domain.ManagementRepository
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
-class GestionViewModel(private val repository: SyncPassOperations) : ViewModel() {
+@HiltViewModel
+class GestionViewModel @Inject constructor(private val repository: ManagementRepository) : ViewModel() {
     data class Estado(val guardando: Boolean = false, val mensaje: String? = null, val error: Boolean = false)
     private val _estado = MutableStateFlow(Estado())
     val estado = _estado.asStateFlow()
@@ -26,7 +30,7 @@ class GestionViewModel(private val repository: SyncPassOperations) : ViewModel()
     }
     fun guardarProyecto(id: Long?, request: ProyectoInput, onSuccess: () -> Unit) = ejecutar(
         { if (id == null) repository.crearProyecto(request) else repository.editarProyecto(id, request) },
-        "Proyecto guardado en el servidor", onSuccess)
+        "Proyecto guardado; revisa su estado de sincronización", onSuccess)
     fun eliminarProyecto(id: Long, onSuccess: () -> Unit) = ejecutar(
         { repository.eliminarProyecto(id) }, "Proyecto eliminado del servidor", onSuccess)
     fun guardarRecinto(item: Recinto, onSuccess: () -> Unit) = ejecutar(
@@ -34,7 +38,7 @@ class GestionViewModel(private val repository: SyncPassOperations) : ViewModel()
     fun eliminarRecinto(id: Long, onSuccess: () -> Unit) = ejecutar(
         { repository.eliminarRecinto(id) }, "Recinto eliminado de este dispositivo", onSuccess)
     fun consultarProyecto(id: Long, onSuccess: (Proyecto) -> Unit) {
-        ejecutar({ repository.consultarProyecto(id).map { onSuccess(it) } }, "Proyecto consultado en el servidor")
+        ejecutar({ repository.consultarProyecto(id).map { onSuccess(it) } }, "Proyecto consultado")
     }
     fun limpiarMensaje() { _estado.update { it.copy(mensaje = null) } }
     private fun errorVisible(e: Throwable): String =

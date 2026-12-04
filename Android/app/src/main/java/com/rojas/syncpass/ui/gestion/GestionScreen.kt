@@ -9,20 +9,15 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rojas.syncpass.domain.model.*
 import com.rojas.syncpass.domain.model.ProyectoInput
-import com.rojas.syncpass.domain.SyncPassOperations
 import com.rojas.syncpass.ui.home.ProyectoDialog
+import com.rojas.syncpass.ui.components.CodigoPublicoLabel
+import com.rojas.syncpass.ui.components.atoms.SyncPassButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GestionScreen(repository: SyncPassOperations, onBack: () -> Unit) {
-    val vm: GestionViewModel = viewModel(factory = object : ViewModelProvider.Factory {
-        @Suppress("UNCHECKED_CAST") override fun <T : ViewModel> create(modelClass: Class<T>): T = GestionViewModel(repository) as T
-    })
+fun GestionScreen(vm: GestionViewModel, onBack: () -> Unit) {
     val proyectos by vm.proyectos.collectAsState()
     val recintos by vm.recintos.collectAsState()
     val perfil by vm.perfil.collectAsState()
@@ -48,18 +43,16 @@ fun GestionScreen(repository: SyncPassOperations, onBack: () -> Unit) {
             Text("Esta seccion requiere una cuenta docente.", Modifier.padding(padding).padding(16.dp))
         } else Column(Modifier.padding(padding).fillMaxSize()) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                FilterChip(selected = tab == 0, onClick = { tab = 0 }, label = { Text("Proyectos · API") })
+                FilterChip(selected = tab == 0, onClick = { tab = 0 }, label = { Text("Proyectos") })
                 FilterChip(selected = tab == 1, onClick = { tab = 1 }, label = { Text("Recintos · Local") })
             }
-            Button(onClick = {
+            SyncPassButton(text = if (tab == 0) "Nuevo proyecto" else "Nuevo recinto", loading = estado.guardando, onClick = {
                 if (tab == 0) { proyectoEditar = null; proyectoForm = true }
                 else { recintoEditar = null; recintoForm = true }
-            }, enabled = !estado.guardando, modifier = Modifier.padding(horizontal = 16.dp)) {
-                Text(if (tab == 0) "Nuevo proyecto" else "Nuevo recinto")
-            }
+            }, enabled = true, modifier = Modifier.padding(horizontal = 16.dp))
             if (estado.guardando) LinearProgressIndicator(Modifier.fillMaxWidth())
             LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                item { Text(if (tab == 0) "Los cambios se confirman en el servidor. Requieren conexion."
+                item { Text(if (tab == 0) "Puedes crear sin conexión. Editar o eliminar registros confirmados requiere conexión."
                     else "Catalogo de recintos de esta cuenta y dispositivo. Funciona sin conexion.") }
                 if (tab == 0) {
                     if (proyectos.isEmpty()) item { Text("No hay proyectos") }
@@ -67,10 +60,12 @@ fun GestionScreen(repository: SyncPassOperations, onBack: () -> Unit) {
                         val puede = admin || p.responsableId == perfil?.usuarioId
                         Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(12.dp)) {
                             Text(p.nombre, style = MaterialTheme.typography.titleMedium)
+                            CodigoPublicoLabel(p.codigoPublico, p.syncState)
                             Text(p.descripcion.orEmpty())
+                            if (p.syncState != "CONFIRMADO") Text("${p.syncState}: ${p.syncError ?: "Se enviará al sincronizar"}")
                             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 TextButton(onClick = { vm.consultarProyecto(p.id) { proyectoDetalle = it } }, enabled = !estado.guardando) { Text("Ver detalle") }
-                                if (puede) {
+                                if (puede && p.id > 0) {
                                     TextButton(onClick = { proyectoEditar = p; proyectoForm = true }, enabled = !estado.guardando) { Text("Editar") }
                                     TextButton(onClick = { proyectoEliminar = p }, enabled = !estado.guardando) { Text("Eliminar") }
                                 }
@@ -101,6 +96,7 @@ fun GestionScreen(repository: SyncPassOperations, onBack: () -> Unit) {
             d.ifBlank { null }, a.ifBlank { null }, u.ifBlank { null }, i.ifBlank { null }, f.ifBlank { null },
             proyectoEditar?.estado ?: "PLANIFICADO")) { proyectoForm = false } })
     proyectoDetalle?.let { p -> DetalleDialog(p.nombre, listOf(
+        "Código" to codigoPublicoVisible(p.codigoPublico, p.syncState),
         "Descripcion" to p.descripcion.orEmpty(), "Area" to p.areaTematica.orEmpty(),
         "Unidad vecinal" to p.unidadVecinal.orEmpty(), "Inicio" to p.fechaInicio.orEmpty(),
         "Fin" to p.fechaFin.orEmpty(), "Estado" to p.estado,

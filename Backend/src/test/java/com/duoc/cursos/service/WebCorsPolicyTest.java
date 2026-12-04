@@ -13,7 +13,7 @@ class WebCorsPolicyTest {
         var properties = new CorsProperties();
         properties.setAllowedOrigins("http://localhost:5173");
         properties.setAllowedHeaders("Authorization,Content-Type");
-        var source = new SecurityConfig(properties, "issuer", "jwks", "android,web").corsConfigurationSource();
+        var source = new SecurityConfig(properties, "issuer", "jwks", "android,web", false).corsConfigurationSource();
         var request = new MockHttpServletRequest("OPTIONS", "/api/proyectos");
         request.addHeader("Origin", origin);
         request.addHeader("Access-Control-Request-Method", "POST");

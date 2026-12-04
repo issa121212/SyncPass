@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@io.swagger.v3.oas.annotations.tags.Tag(name = "Sincronización")
 @RestController
 @RequestMapping("/api/sync")
 public class SyncController {
@@ -18,6 +19,12 @@ public class SyncController {
 
     public SyncController(SyncService syncService) {
         this.syncService = syncService;
+    }
+
+    @GetMapping("/capabilities")
+    @PreAuthorize("hasAnyRole('DOCENTE','ADMIN')")
+    public java.util.Map<String, Boolean> capabilities() {
+        return java.util.Map.of("creacionIdempotente", true);
     }
 
     @PostMapping("/asistencias")
