@@ -2,6 +2,27 @@
 
 Fuente revisada: `Android/.../data/remote/SyncPassApi.kt` y controladores en `Backend/src/main/java/.../controller/`. Todas las rutas de negocio usan Bearer access token, salvo `GET /api/health`. Retrofit declara/adapta las llamadas; OkHttp transporta e inyecta `Authorization`; Gson convierte JSON. Decodificar JWT localmente no valida su firma: esa validación ocurre en Spring Boot con JWKS/issuer y `client_id` permitido.
 
+## Acceso y registro
+
+Android inicia sesión con Hosted UI Cognito, no con `POST /api/auth/login`.
+El backend conserva rutas públicas de autenticación, diferentes de las rutas de
+negocio protegidas:
+
+| Ruta | Comportamiento y límite |
+|---|---|
+| `POST /api/auth/registro` | Recibe email, password y nombre; el servicio fija `PARTICIPANTE`. Necesita configuración y permisos AWS; no permite elegir roles privilegiados. |
+| `POST /api/auth/login` | Login por contraseña opcional, deshabilitado por defecto mediante `app.auth.password-login-enabled`; no sustituye el flujo Hosted UI de Android. |
+| `POST /api/auth/olvide-contrasena/solicitar` | Solicita el procedimiento de recuperación de Cognito; no crea una cuenta nueva. |
+| `POST /api/auth/olvide-contrasena/confirmar` | Confirma la recuperación con código y nueva contraseña conforme a las reglas de Cognito. |
+
+Una identidad autenticada sin grupos reconocidos obtiene `PARTICIPANTE` por
+defecto en el backend. La existencia de estas rutas no demuestra que el User Pool
+muestre autorregistro en su interfaz. Los códigos HTTP de la API y los mensajes
+del formulario Cognito pertenecen a etapas distintas; véanse los
+[casos de acceso](../docs_2/35-ACCESO-COGNITO-Y-ROLES.md).
+
+## Rutas de negocio
+
 | Ruta y método | Uso Android | Restricción principal |
 |---|---|---|
 | `GET /api/auth/me`, `GET /api/usuarios/me`, `GET /api/usuarios/me/qr` | perfil y QR | autenticado; QR requiere participante. |

@@ -4,7 +4,26 @@ Cada caso distingue efecto local de confirmación remota. Una operación pendien
 
 ## UC-01 — Iniciar/cerrar sesión
 
-**Actor:** cualquier persona. **Objetivo:** acceder con su identidad. **Precondición:** configuración Cognito válida. **Flujo:** `LoginScreen` abre Hosted UI; el callback entrega tokens a `SessionStore`; `SessionViewModel` inicia `refrescar()` y navega según roles. Cerrar sesión limpia tokens y el componente de cuenta. **Alternativas:** callback inválido, expiración o 401 requieren iniciar sesión. **Conexión:** necesaria para Cognito y actualización; catálogo previo puede seguir visible solo dentro de su cuenta. **Efectos:** sesión cifrada y caché Room por `issuer/sub`.
+**Actor:** cualquier persona con cuenta Cognito. **Objetivo:** acceder con su identidad. **Precondición:** configuración Cognito válida. **Flujo:** `LoginScreen` abre Hosted UI; el callback entrega el resultado de autenticación y `SessionViewModel` guarda la sesión mediante `SessionPort` e inicia el ámbito privado de la cuenta. `HomeViewModel` solicita `refrescar()` y la interfaz presenta las capacidades del perfil. Cerrar sesión limpia tokens y el componente de cuenta. **Alternativas:** callback inválido, expiración o 401 requieren iniciar sesión. **Conexión:** necesaria para Cognito y actualización; catálogo previo puede seguir visible solo dentro de su cuenta. **Efectos:** sesión cifrada y caché Room por `issuer/sub`.
+
+| Caso alternativo | Resultado y siguiente paso |
+|---|---|
+| No tiene cuenta en Cognito | No completa el login. Debe obtener una cuenta mediante el procedimiento de alta habilitado para el entorno. No se crea una sesión de invitado. |
+| Contraseña incorrecta o acceso rechazado | Cognito informa el rechazo; la persona revisa sus credenciales o usa la recuperación disponible. El texto exacto depende del proveedor. |
+| Cuenta pendiente de confirmación o desafío | Completa el procedimiento de Cognito. Crear una cuenta no equivale a estar autenticado ni elimina sus requisitos de confirmación. |
+| Cuenta válida sin grupo reconocido | El backend asigna `PARTICIPANTE`; no obtiene funciones de recepción ni gestión. |
+| Cuenta válida con grupo docente, estudiante/voluntario o ADMIN | Se aplican las capacidades normalizadas y las restricciones de responsable correspondientes. |
+| Identidad válida aún no registrada en PostgreSQL | El backend sincroniza el perfil por `issuer/sub`. Un conflicto de vinculación no se resuelve sobrescribiendo otra cuenta por correo. |
+| Token ausente, inválido o expirado en la API | 401; debe recuperar una sesión válida. Tener una fila local o conocer un ID no sustituye la autenticación. |
+| Sesión válida sin permiso para una acción | 403 por rol o propiedad. Repetir el login no concede automáticamente el permiso faltante. |
+| Sin conexión al intentar el primer login | No puede completar Cognito. La caché de una sesión anterior no sirve para crear una identidad nueva. |
+| Cognito responde, pero el backend no está disponible | El login y la carga del perfil son pasos distintos. La app no puede confirmar operaciones remotas; solo dispone de datos y operaciones locales compatibles, si existen para esa cuenta. |
+
+El registro público del backend crea participantes; no es un selector libre de
+roles. Android utiliza Hosted UI y no presenta en este flujo un formulario nativo
+que envíe contraseñas al backend. La disponibilidad de autorregistro y recuperación
+en Hosted UI debe comprobarse en el entorno, según se explica en
+[Acceso Cognito y roles](../docs_2/35-ACCESO-COGNITO-Y-ROLES.md).
 
 ## UC-02 — Dashboard y gestión
 

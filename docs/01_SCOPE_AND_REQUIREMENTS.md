@@ -17,6 +17,21 @@ Android es el cliente móvil y puede conservar datos/operaciones locales. La web
 
 Los grupos Cognito se normalizan en el backend. Una cuenta puede tener varios roles; la interfaz combina capacidades, pero la autorización final es remota.
 
+## Acceso y alta de cuentas
+
+No existe acceso de invitado: una persona sin cuenta en Cognito no puede completar
+el login ni obtener una sesión válida. Una cuenta autenticada cuyo token no contiene
+grupos reconocidos recibe `PARTICIPANTE` por defecto; no necesita una asignación
+manual de grupo para ese rol básico. Esta regla no concede funciones de docente,
+recepción o administrador. El registro público del backend también asigna
+exclusivamente `PARTICIPANTE`.
+
+Que Hosted UI muestre «Registrarse», requiera confirmar correo o presente un
+desafío depende del User Pool y del cliente Cognito. La existencia del endpoint
+de registro no demuestra que Android tenga un formulario propio de alta ni que
+el autorregistro esté habilitado en AWS. Véanse los
+[casos de acceso, errores y límites](../docs_2/35-ACCESO-COGNITO-Y-ROLES.md).
+
 ## Requerimientos funcionales
 
 - **RF-01:** autenticar por Hosted UI Cognito, restaurar/cerrar sesión y cargar perfil autorizado.

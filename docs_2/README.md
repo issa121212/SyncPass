@@ -18,3 +18,4 @@ Los enlaces de los documentos heredados se mantienen para consulta. Si una guía
 - [31-ARQUITECTURA-ANDROID-FINAL.md](31-ARQUITECTURA-ANDROID-FINAL.md): diagnóstico, separación de responsabilidades, retiro de automatización y verificaciones de la entrega final.
 - [32-VALIDACION-FINAL-ANDROID.md](32-VALIDACION-FINAL-ANDROID.md): correcciones posteriores a la PR #29, comprobaciones nuevas, cobertura, trazabilidad y límites vigentes.
 - [33-CIERRE-MVVM-Y-VALIDACION.md](33-CIERRE-MVVM-Y-VALIDACION.md): contrato de ciclo de cuenta, precisión C4 y comprobaciones de la candidata.
+- [35-ACCESO-COGNITO-Y-ROLES.md](35-ACCESO-COGNITO-Y-ROLES.md): cuenta inexistente, rol participante por defecto, registro público, errores de acceso y límites de configuración y pruebas Cognito.
