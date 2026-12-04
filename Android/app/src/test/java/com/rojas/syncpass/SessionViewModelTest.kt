@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStore
 import com.rojas.syncpass.domain.SessionPort
 import com.rojas.syncpass.domain.SessionTokens
-import com.rojas.syncpass.di.AccountDependencies
+import com.rojas.syncpass.domain.AccountLifecycle
 import com.rojas.syncpass.ui.login.SessionViewModel
 import org.junit.Assert.*
 import org.junit.Rule
@@ -14,7 +14,7 @@ import org.mockito.Mockito.*
 class SessionViewModelTest {
     @get:Rule val main = MainDispatcherRule()
     private val session = mock(SessionPort::class.java)
-    private val accounts = mock(AccountDependencies::class.java)
+    private val accounts = mock(AccountLifecycle::class.java)
     private val tokens = SessionTokens(accessToken = "token-ana", idToken = null, expiresIn = 3600)
 
     private class ScreenViewModel : ViewModel() {
@@ -124,7 +124,7 @@ class SessionViewModelTest {
         val root = ViewModelStore().apply { put("session", vm) }
         try {
             assertNull(vm.owner.value)
-            verify(accounts, never()).current()
+            verifyNoInteractions(accounts)
             assertFalse(mockingDetails(session).invocations.any { it.method.name == "save" })
         } finally { root.clear() }
     }

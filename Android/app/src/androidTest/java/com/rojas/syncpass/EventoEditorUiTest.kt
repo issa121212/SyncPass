@@ -2,6 +2,7 @@ package com.rojas.syncpass
 
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.runtime.mutableStateOf
 import com.rojas.syncpass.domain.model.*
 import com.rojas.syncpass.ui.event.EventoEditorDialog
 import com.rojas.syncpass.ui.theme.SyncPassTheme
@@ -39,9 +40,25 @@ class EventoEditorUiTest {
     }
 
     @Test fun serverErrorDoesNotCloseEditorAndBusyDisablesSubmission() {
-        compose.setContent { SyncPassTheme { EventoEditorDialog(listOf(proyecto), {}, {}, inicial = evento,
-            guardando = true, errorGuardado = "No se pudo conectar con el servidor") } }
-        compose.onNodeWithText("Guardando…").assertIsNotEnabled()
+        val busy = mutableStateOf(false)
+        val error = mutableStateOf<String?>(null)
+        var submissions = 0
+        compose.setContent { SyncPassTheme { EventoEditorDialog(listOf(proyecto), {}, {
+            submissions++
+            busy.value = true
+        }, inicial = evento, guardando = busy.value, errorGuardado = error.value) } }
+        compose.onNodeWithText("Siguiente").performClick()
+        compose.onNodeWithText("Siguiente").performClick()
+        compose.onNodeWithText("Guardar").performClick()
+        compose.onNodeWithText("Guardar en curso").assertIsNotEnabled()
+        compose.onNodeWithText("Cancelar").assertIsNotEnabled()
+        compose.runOnIdle {
+            assertEquals(1, submissions)
+            busy.value = false
+            error.value = "No se pudo conectar con el servidor"
+        }
         compose.onNodeWithText("No se pudo conectar con el servidor").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Guardar").assertIsEnabled()
+        compose.onNodeWithText("Editar evento · 3/3").assertIsDisplayed()
     }
 }

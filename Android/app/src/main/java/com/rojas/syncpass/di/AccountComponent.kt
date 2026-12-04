@@ -12,6 +12,7 @@ import com.rojas.syncpass.domain.HomeRepository
 import com.rojas.syncpass.domain.ManagementRepository
 import com.rojas.syncpass.domain.EventDetailRepository
 import com.rojas.syncpass.domain.AttendanceRepository
+import com.rojas.syncpass.domain.AccountLifecycle
 import dagger.BindsInstance
 import dagger.Module
 import dagger.Provides
@@ -76,7 +77,7 @@ object AccountModule {
 class AccountDependencies @Inject constructor(
     private val sessionStore: SessionStore,
     private val builders: Provider<AccountComponent.Builder>,
-) {
+) : AccountLifecycle {
     private val accounts = AccountScopeRegistry<SyncPassOperations> { key ->
         val component = builders.get().accountKey(key).build()
         EntryPoints.get(component, AccountEntryPoint::class.java).operations()
@@ -87,7 +88,7 @@ class AccountDependencies @Inject constructor(
         return accounts.get(requireNotNull(sessionStore.accountKey()) { "Inicia sesión nuevamente" })
     }
 
-    fun clear() = accounts.clear()
+    override fun clear() = accounts.clear()
 }
 
 @Module

@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import com.rojas.syncpass.domain.SessionPort
 import com.rojas.syncpass.domain.SessionTokens
-import com.rojas.syncpass.di.AccountDependencies
+import com.rojas.syncpass.domain.AccountLifecycle
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,7 +15,7 @@ import javax.inject.Inject
 @HiltViewModel
 class SessionViewModel @Inject constructor(
     private val session: SessionPort,
-    private val accounts: AccountDependencies,
+    private val accounts: AccountLifecycle,
 ) : ViewModel() {
     private val _owner = MutableStateFlow<ViewModelStoreOwner?>(null)
     val owner = _owner.asStateFlow()

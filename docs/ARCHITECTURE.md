@@ -1,6 +1,6 @@
 # Arquitectura
 
-SyncPass Android aplica MVVM con separación práctica de capas; no se presenta como Clean Architecture completa. Compose no accede a Retrofit, Room ni DAO. Los ViewModels dependen de contratos de dominio por capacidad: `HomeRepository`, `ManagementRepository`, `EventDetailRepository`, `AttendanceRepository` y `SessionPort`.
+SyncPass Android aplica MVVM por capas; no se presenta como Clean Architecture completa. Compose no accede a Retrofit, Room ni DAO. Los ViewModels dependen de contratos de dominio por capacidad: `HomeRepository`, `ManagementRepository`, `EventDetailRepository`, `AttendanceRepository`, `SessionPort` y `AccountLifecycle`. Este último permite invalidar los recursos de una cuenta sin exponer Hilt a presentación.
 
 ## Capas y dependencias
 
@@ -35,6 +35,7 @@ flowchart LR
   android[Android: Kotlin, Compose, Room/SQLite] -->|Bearer access token| gateway[API Gateway]
   web[SyncPassWeb] -->|Bearer access token| gateway
   android -->|Hosted UI / tokens| cognito[Cognito]
+  web -->|Authorization Code + PKCE| cognito
   gateway --> nginx[Nginx en EC2]
   nginx --> spring[Spring Boot]
   spring --> postgres[(PostgreSQL)]
@@ -47,25 +48,29 @@ Room/SQLite pertenece al dispositivo y no es un servidor. Cognito no interviene 
 
 ```mermaid
 flowchart TB
-  screens[Compose Screens y componentes] --> vm[ViewModels y UiState]
-  vm --> contracts[Contratos de dominio]
-  contracts --> repo[SyncPassRepository]
-  vm --> session[SessionPort / SessionTokens]
-  session --> storedSession[StoredSessionPort / SessionStore]
-  repo --> remote[Fuente remota: Retrofit / OkHttp / DTO]
-  repo --> mappers[Mappers]
-  mappers --> local[Fuente local: Room DAO / entidades]
-  repo --> sync[OfflineCreations y RoomAsistenciasRepository]
+  screens[Compose Screens y componentes] -->|acciones / observación de estado| vm[ViewModels / UiState]
+  vm -->|depende de| contracts[Contratos de repositorio]
+  repo[SyncPassRepository] -. implementa .-> contracts
+  vm -->|depende de| session[SessionPort]
+  storedSession[StoredSessionPort / SessionStore] -. implementa .-> session
+  vm -->|invalida recursos al cambiar de cuenta| lifecycle[AccountLifecycle]
+  accounts[AccountDependencies] -. implementa .-> lifecycle
+  repo -->|llamadas HTTP| remote[Retrofit / OkHttp / DTO]
+  repo -->|conversiones puras| mappers[Mappers]
+  repo -->|consultas y escrituras| local[Room DAO / entidades]
+  repo -->|coordina| sync[OfflineCreations / RoomAsistenciasRepository]
   remote --> api[API]
   local --> sqlite[(SQLite por cuenta)]
-  sync --> local
-  hilt[Hilt + AccountComponent] -. crea/injecta .-> vm
-  hilt -. crea/injecta .-> repo
-  worker[SyncWorker] --> repo
+  sync -->|persistencia| local
+  hilt[Hilt / AccountComponent] -. crea e inyecta .-> vm
+  hilt -. crea e inyecta .-> repo
+  hilt -. enlaza .-> accounts
+  worker[SyncWorker] -->|solicita sincronización| contracts
 ```
 
-Los enlaces continuos son flujo funcional; los discontinuos son composición por
-Hilt. Los contratos marcan las dependencias de presentación y las
-implementaciones coordinan infraestructura. DTO, entidad Room y modelo de
-dominio son distintos; `toDomain()` transforma datos, no crea tablas ni escribe
-persistencia.
+Las flechas continuas representan uso o dependencia, con su finalidad indicada.
+Las discontinuas etiquetadas «implementa» indican realización de contratos;
+las de Hilt indican composición e inyección. Las llamadas a un contrato se
+resuelven en la implementación inyectada. El mapper no llama al DAO: el
+repositorio transforma datos y solicita su persistencia. DTO, entidad Room y
+modelo de dominio son distintos; `toDomain()` solo transforma datos.

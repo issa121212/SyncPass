@@ -7,6 +7,7 @@ import com.rojas.syncpass.core.config.CognitoAppConfig
 import com.rojas.syncpass.data.session.SessionStore
 import com.rojas.syncpass.data.session.StoredSessionPort
 import com.rojas.syncpass.domain.SessionPort
+import com.rojas.syncpass.domain.AccountLifecycle
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -19,6 +20,10 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object SessionModule {
+    @Provides
+    @Singleton
+    fun accountLifecycle(accounts: AccountDependencies): AccountLifecycle = accounts
+
     @Provides
     @Singleton
     fun sessionStore(@ApplicationContext context: Context): SessionStore = SessionStore(context)
