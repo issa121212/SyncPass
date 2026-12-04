@@ -23,7 +23,7 @@ class SessionViewModel @Inject constructor(
 
     init {
         if (session.hasValidSession()) {
-            session.tokens.value?.let(::activate)
+            session.restoredTokens()?.let(::activate)
         }
     }
 
@@ -34,7 +34,7 @@ class SessionViewModel @Inject constructor(
         activate(tokens)
     }
 
-    private fun activate(tokens: CognitoTokens) {
+    private fun activate(tokens: SessionTokens) {
         accessToken = tokens.accessToken
         _owner.value = object : ViewModelStoreOwner {
             override val viewModelStore = ViewModelStore()

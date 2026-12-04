@@ -89,8 +89,16 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 LaunchedEffect(cognitoState.tokens) {
-                    cognitoState.tokens?.let {
-                        sessionVm.open(SessionTokens(it.accessToken, it.idToken, it.expiresIn))
+                    cognitoState.tokens?.let { tokens ->
+                        tokens.accessToken?.let { accessToken ->
+                        sessionVm.open(
+                            SessionTokens(
+                                accessToken = accessToken,
+                                idToken = tokens.idToken,
+                                expiresIn = tokens.expiresIn,
+                            ),
+                        )
+                        }
                     }
                 }
 

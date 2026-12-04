@@ -29,6 +29,12 @@ Abra `Android/`, espere Gradle Sync, seleccione la configuración Android `SyncP
 - [Sistema visual](docs/DESIGN_SYSTEM.md)
 - [Índice complementario](docs_2/README.md)
 
+La trazabilidad de pantallas y Figma se mantiene en
+[`docs_2/32-VALIDACION-FINAL-ANDROID.md`](docs_2/32-VALIDACION-FINAL-ANDROID.md).
+Los enlaces definitivos al diseño y al prototipo navegable siguen pendientes de
+ser proporcionados por el equipo; las capturas existentes son referencias, no
+un prototipo de Figma.
+
 ## Límites relevantes
 
 La caché y las operaciones locales no reemplazan la confirmación del backend. La asistencia pendiente no es asistencia confirmada. La recepción Android no aplica la excepción web sin GPS: conserva la política geográfica del backend. PostgreSQL pertenece al backend; Room/SQLite solo existe en el dispositivo.
