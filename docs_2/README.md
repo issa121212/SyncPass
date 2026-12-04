@@ -16,3 +16,4 @@ Los enlaces de los documentos heredados se mantienen para consulta. Si una guía
 
 - [30-DESPLIEGUE-FINAL-BACKEND.md](30-DESPLIEGUE-FINAL-BACKEND.md): actualización de EC2, respaldo, conservación de datos y Swagger público.
 - [31-ARQUITECTURA-ANDROID-FINAL.md](31-ARQUITECTURA-ANDROID-FINAL.md): diagnóstico, separación de responsabilidades, retiro de automatización y verificaciones de la entrega final.
+- [32-VALIDACION-FINAL-ANDROID.md](32-VALIDACION-FINAL-ANDROID.md): correcciones posteriores a la PR #29, comprobaciones nuevas, cobertura, trazabilidad y límites vigentes.

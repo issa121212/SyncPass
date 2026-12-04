@@ -8,4 +8,9 @@ Las pantallas representan carga, vacío, error, éxito, pendiente y rechazo. Vie
 
 Los campos y acciones usan etiquetas Compose y foco normal del sistema; la revisión manual de accesibilidad sigue siendo necesaria en dispositivo. Cámara y ubicación se solicitan en tiempo de uso: denegarlas no se oculta como éxito y la pantalla explica el siguiente paso. `QrScannerScreen` libera recursos de cámara al abandonar la composición. La trazabilidad visual y revisiones disponibles están en `docs_2/15-REVISION-VISUAL.md` y `docs_2/26-TEXTO-TECLADO-Y-ROTACION.md`; son evidencia/recomendaciones de sus fechas, no prototipos finales nuevos.
 
-Los enlaces a Figma serán agregados por el equipo en `docs_2/prototypes/android/`; esta documentación no inventa ni presupone un enlace disponible.
+La trazabilidad por vista, rol y archivo real se registra en
+[`docs_2/32-VALIDACION-FINAL-ANDROID.md`](../docs_2/32-VALIDACION-FINAL-ANDROID.md).
+Los enlaces a Figma serán agregados por el equipo en `docs_2/prototypes/android/`;
+esta documentación no inventa ni presupone un enlace disponible. Las capturas
+de ese directorio son referencias reales y el prompt solicita sustituir datos
+personales y QR por datos ficticios en cualquier prototipo futuro.

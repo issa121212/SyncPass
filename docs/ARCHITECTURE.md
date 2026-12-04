@@ -50,9 +50,11 @@ flowchart TB
   screens[Compose Screens y componentes] --> vm[ViewModels y UiState]
   vm --> contracts[Contratos de dominio]
   contracts --> repo[SyncPassRepository]
-  vm --> session[SessionPort]
-  repo --> remote[Retrofit / OkHttp / DTO]
-  repo --> local[Room DAO / entidades]
+  vm --> session[SessionPort / SessionTokens]
+  session --> storedSession[StoredSessionPort / SessionStore]
+  repo --> remote[Fuente remota: Retrofit / OkHttp / DTO]
+  repo --> mappers[Mappers]
+  mappers --> local[Fuente local: Room DAO / entidades]
   repo --> sync[OfflineCreations y RoomAsistenciasRepository]
   remote --> api[API]
   local --> sqlite[(SQLite por cuenta)]
@@ -62,4 +64,8 @@ flowchart TB
   worker[SyncWorker] --> repo
 ```
 
-Los enlaces continuos son flujo funcional; los discontinuos son composición. DTO, entidad Room y modelo de dominio son distintos; `toDomain()` transforma datos, no crea tablas ni escribe persistencia.
+Los enlaces continuos son flujo funcional; los discontinuos son composición por
+Hilt. Los contratos marcan las dependencias de presentación y las
+implementaciones coordinan infraestructura. DTO, entidad Room y modelo de
+dominio son distintos; `toDomain()` transforma datos, no crea tablas ni escribe
+persistencia.

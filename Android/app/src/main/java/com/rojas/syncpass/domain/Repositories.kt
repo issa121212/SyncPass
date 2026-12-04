@@ -32,6 +32,7 @@ interface ManagementRepository : ProyectosRepository, RecintosRepository {
 
 interface EventDetailRepository {
     val perfil: Flow<Perfil?>
+    val proyectos: Flow<List<Proyecto>>
     fun observarEvento(id: Long): Flow<Evento?>
     suspend fun refrescarEvento(id: Long): Result<Evento>
     suspend fun inscribirse(evento: Evento): Result<Unit>
@@ -43,6 +44,7 @@ interface EventDetailRepository {
 }
 
 interface AttendanceRepository {
+    fun observarEvento(id: Long): Flow<Evento?>
     suspend fun registrarAsistenciaEscaneo(
         eventoId: Long,
         codigoQr: String,
