@@ -5,12 +5,85 @@ SyncPass Android aplica MVVM por capas; no se presenta como Clean Architecture c
 ## Capas y dependencias
 
 - **View:** `ui/` muestra `UiState`, emite eventos y gestiona permisos/cámara con ciclo de vida Compose. Sus componentes no construyen dependencias ni sincronizan datos.
-- **ViewModel:** `HomeViewModel`, `GestionViewModel`, `EventoDetalleViewModel`, `ScannerViewModel` y `SessionViewModel` coordinan corrutinas y estados inmutables. `SessionViewModel` usa `SessionPort`, no preferencias ni tokens Cognito.
+- **ViewModel:** `HomeViewModel`, `GestionViewModel`, `EventoDetalleViewModel`, `ScannerViewModel` y `SessionViewModel` coordinan corrutinas y estados inmutables. `SessionViewModel` usa `SessionPort` y `AccountLifecycle`; no accede a preferencias ni depende de los tipos del módulo `cognito-auth`.
 - **Dominio:** `domain/model/`, reglas (`EventoRules`, `ProyectoRules`), errores y contratos en `domain/`. No depende de Compose, Android, Retrofit o Room.
 - **Datos:** `SyncPassRepository` implementa los contratos y coordina `SyncPassApi`, Room, mappers y política de caché. `OfflineCreations` y `RoomAsistenciasRepository` tienen responsabilidad explícita sobre colas dependientes y captura durable; no son lógica de UI.
 - **Infraestructura:** Retrofit/OkHttp/Gson usa DTO en `data/remote/`; Room usa entidades y DAO en `data/local/`; los mappers solo convierten representaciones.
 
 Hilt compone los objetos. `AccountComponent` se crea por `issuer/sub`, provee API, Room y repositorio de esa cuenta, y `AccountScopeRegistry` invalida el objeto activo al cierre/cambio de sesión. Hilt no transporta datos de negocio. WorkManager activa `SyncWorker`; la sincronización continúa siendo serializada por el repositorio.
+
+## Organización real del proyecto
+
+```text
+Android/
+├── app/                         Módulo de la aplicación
+│   └── src/main/java/com/rojas/syncpass/
+│       ├── MainActivity.kt      Punto de entrada Android
+│       ├── SyncPassApplication.kt Inicialización y composición Hilt
+│       ├── core/                Configuración, JWT y utilidades
+│       ├── di/                  Módulos, ámbito de cuenta y enlaces de contratos
+│       ├── domain/              Contratos, errores, modelos y reglas
+│       ├── data/
+│       │   ├── local/           Room, entidades, DAO y cola durable
+│       │   ├── remote/          Retrofit, DTO e interceptor
+│       │   ├── mapper/          Conversiones puras
+│       │   ├── repository/      Coordinación local/remota
+│       │   └── session/         Persistencia cifrada y adaptador de sesión
+│       ├── ui/                  Screens, ViewModels, estados y componentes
+│       └── work/                Worker y programación de sincronización
+└── cognito-auth/                Módulo interno AppAuth/Cognito
+Backend/                         API compartida; proyecto Gradle Java separado
+```
+
+`Android/settings.gradle.kts` incluye `:app` y `:cognito-auth`. Los paquetes
+`core/`, `data/`, `domain/` y `ui/` no son módulos Gradle independientes.
+No se atribuyen al proyecto los módulos de ejemplo `:core:network`,
+`:core:database` o `:features:login` de otra guía.
+
+### Responsabilidad única y composición
+
+`ApiClient` configura HTTP; el interceptor agrega Bearer para la cuenta activa.
+El DAO consulta/persiste; el mapper transforma; el repositorio coordina el dato;
+el ViewModel coordina la acción y el estado; Compose representa ese estado.
+Esta separación de responsabilidades no significa que cada clase contenga un
+solo método ni que exista un caso de uso independiente para cada botón.
+
+Hilt genera e inyecta dependencias con `@HiltViewModel`, `@Inject`, `@Provides`
+y el componente de cuenta. La selección, creación e invalidación de la cuenta
+activa se coordina explícitamente mediante `AccountDependencies` y
+`AccountScopeRegistry`. Por eso se describe inyección Hilt con ciclo de cuenta
+explícito, no que todo objeto del programa se construya automáticamente.
+
+### Estado, errores y navegación
+
+`HomeUiState` es una `data class`; los ViewModels exponen `StateFlow` y consumen
+`Flow` de los repositorios. No todos los estados son jerarquías `sealed`.
+`ResultBoundary` convierte excepciones de datos en `AppException` con `ErrorCode`;
+la cancelación de corrutinas se propaga. Las propuestas de ADT o modularización
+de otra guía no se presentan como migraciones ya realizadas en SyncPass.
+
+`ui/navigation/SyncPassApp.kt` utiliza rutas String como `home`, `gestion`,
+`evento/{id}` y `scanner/{id}`, con argumento Long para el evento. No se afirma
+navegación type-safe con rutas `@Serializable`. `SessionViewModel` conserva un
+`ViewModelStoreOwner` privado hasta logout/cambio de cuenta; `MainActivity`
+decide entre login y el área privada.
+
+### Tecnologías y por qué están en esa capa
+
+| Tecnología                   | Responsabilidad                                                     |
+| ---------------------------- | ------------------------------------------------------------------- |
+| Compose / Material 3         | Construcción visual y componentes de presentación.                  |
+| Lifecycle, coroutines y Flow | Estado observable y coordinación asíncrona del ViewModel.           |
+| Hilt / KSP                   | Composición e inyección; generación de código Hilt y Room.          |
+| Room / SQLite                | Persistencia local por cuenta y colas durables.                     |
+| Retrofit / OkHttp / Gson     | Contratos HTTP, transporte y conversión JSON de los DTO.            |
+| AppAuth en `:cognito-auth`   | Hosted UI, discovery y Authorization Code con PKCE.                 |
+| WorkManager                  | Trabajo diferido condicionado a red y sesión.                       |
+| ZXing / CameraX / ML Kit     | Imagen QR, cámara y decodificación, respectivamente.                |
+| MapLibre / LocationManager   | Mostrar mapa y obtener ubicación de la plataforma, respectivamente. |
+
+Las versiones reales se consultan en `Android/gradle/libs.versions.toml` y los
+`build.gradle.kts`; no se copian versiones de otra app por compartir tecnologías.
 
 ## C4
 
