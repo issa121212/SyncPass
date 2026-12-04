@@ -1,5 +1,11 @@
 # Corrección de textos OpenAPI
 
+Este informe conserva el estado de la candidata de su fecha. La integración,
+el despliegue y los ensayos posteriores se registran en
+[36-VALIDACION-FUNCIONAL-FINAL.md](36-VALIDACION-FUNCIONAL-FINAL.md).
+Los pendientes mencionados más abajo pertenecen a aquella etapa.
+
+
 Fecha: 4 de diciembre de 2026. Base: `develop` en `5d49080`.
 
 ## Alcance

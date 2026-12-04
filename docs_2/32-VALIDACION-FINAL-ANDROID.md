@@ -58,6 +58,12 @@ esas advertencias por separado, sin ocultarlas mediante exclusiones.
 
 ## Diagramas y Figma
 
+La matriz de esta sección conserva el estado de aquella revisión. Para el
+inventario vigente de vistas, capturas y pendientes consultar
+[VIEWS_AND_BACKLOG.md](VIEWS_AND_BACKLOG.md). La consulta actual del prototipo
+usa un único enlace con selección de vista; la falta de enlaces individuales
+de frames no se trata como ausencia del prototipo.
+
 Los C4 de `docs/ARCHITECTURE.md` fueron contrastados con las rutas finales: C1
 distingue actores y Cognito; C2 conserva Android/Web → API Gateway → Nginx en
 EC2 → Spring Boot → PostgreSQL, con Room dentro del dispositivo; C3 incorpora
