@@ -20,7 +20,7 @@ git switch develop
 
 Utilizar `develop` para el trabajo de integración y `main` para la entrega estable. Mantener el directorio de trabajo sin cambios locales incompatibles al cambiar de rama.
 
-Abrir `Android/` desde Android Studio. Esperar Gradle Sync. Elegir la configuración compartida `SyncPass Local` (`Android/.run/SyncPass_Local.run.xml`) o una Android App sobre el módulo app y Default Activity. Si aparece `<no module>`, comprobar que se abrió Android y terminó la importación.
+Abrir `Android/` desde Android Studio. Esperar Gradle Sync. Elegir la configuración Android `SyncPass` o una Android App sobre el módulo app y Default Activity. Si aparece `<no module>`, comprobar que se abrió Android y terminó la importación.
 
 ## Configuración Android
 
@@ -47,7 +47,7 @@ Pool y client ID son identificadores públicos, no contraseñas. La app necesita
 
 Seleccionar un emulador o teléfono autorizado y pulsar Run. Para ambos, instalar/ejecutar en cada uno por separado. Cada dispositivo mantiene sus propios datos Room.
 
-Con `API_BASE_URL` remoto, ambos acceden directamente a internet. No se necesita adb reverse ni levantar el backend local. `PREPARAR_RUN.ps1` utiliza la URL para decidir si prepara un servidor local; no se debe asumir que siempre inicia uno.
+Con `API_BASE_URL` remoto, ambos acceden directamente a internet. No se necesita adb reverse ni levantar el backend local. Run no inicia ni configura servicios externos.
 
 Para backend local:
 
@@ -63,7 +63,7 @@ Diagnóstico en PowerShell, utilizando el serial real listado:
 & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" -s <serial-real> reverse tcp:8080 tcp:8080
 ```
 
-El identificador literal `<serial-real>` se reemplaza. No utilizar emulator-5554 si no aparece conectado. Una desconexión USB o reinicio puede exigir repetir reverse. La tarea `prepareSyncPassLocal` usa el script raíz antes de Run y prepara los dispositivos disponibles cuando corresponde. No es necesario conservar scripts manuales adicionales.
+El identificador literal `<serial-real>` se reemplaza. No utilizar emulator-5554 si no aparece conectado. Una desconexión USB o reinicio puede exigir repetir reverse manualmente cuando se use backend local.
 
 ## Backend local: carpeta fs2-api o Backend
 
