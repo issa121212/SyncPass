@@ -4,6 +4,29 @@
 
 Cognito autentica; el backend valida firma, issuer, expiración, `token_use=access` y `client_id` antes de crear la autenticación de Spring. Android usa el ID token para nombre visible, no para autorizar API. `DOCENTE` opera solo recursos propios; `ADMIN` puede operar los de cualquier responsable. `VOLUNTARIO` puede recibir, no crear proyectos. Las cuentas multirrol combinan permisos aplicables.
 
+### Cuenta inexistente, grupos y registro
+
+- Sin cuenta Cognito o con credenciales rechazadas no se obtiene una sesión válida.
+  El rechazo del formulario de Cognito no debe confundirse con un 401 de la API.
+- Con access token válido pero sin grupos reconocidos, `CognitoRoles.normalizeOrDefault`
+  asigna `PARTICIPANTE`. Ocurre también si todos los grupos son ajenos a SyncPass.
+  No es una autorización para tokens fabricados, vencidos o de otro emisor/cliente.
+- Un grupo reconocido se normaliza al rol correspondiente; `estudiante` se convierte
+  en `VOLUNTARIO`. No se agrega `PARTICIPANTE` por defecto cuando ya hay roles
+  reconocidos. Las cuentas multirrol reciben sus capacidades combinadas.
+- `POST /api/auth/registro` solo admite el alta básica de participante. `AuthService`
+  fija ese rol; el usuario no elige privilegios de docente, voluntario o ADMIN.
+  Esos permisos requieren asignación autorizada de grupos en Cognito.
+- Una identidad Cognito válida puede no tener todavía una fila en PostgreSQL.
+  El backend sincroniza su perfil por `issuer/sub` al procesar la sesión verificada.
+  La coincidencia de correo por sí sola no vincula ni sustituye otra cuenta.
+- Los roles se derivan del token presentado. Tras cambiar grupos se debe obtener
+  un token nuevo; no se promete revocación inmediata de todos los JWT ya emitidos.
+  Al sincronizar ese token, el perfil no conserva privilegios que ya no contiene.
+
+Los escenarios de confirmación de cuenta, recuperación y errores están ampliados
+en [Acceso Cognito y roles](../docs_2/35-ACCESO-COGNITO-Y-ROLES.md).
+
 ## Proyectos, eventos y códigos
 
 Los proyectos y eventos tienen identificador interno numérico y código público asignado por servidor (`PRY`/`EVT`); el código no sustituye al ID de relación. El proyecto no se elimina si tiene eventos. El evento se cancela para conservar historial y no se elimina si existe historial incompatible. Estado, fechas, relación proyecto-evento, campos requeridos, latitud/longitud juntas y cupo no menor a inscritos se validan de nuevo en backend. Cupo cero significa sin límite.
