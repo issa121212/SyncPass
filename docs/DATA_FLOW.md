@@ -2,7 +2,7 @@
 
 ## Lectura y actualización remota
 
-Una acción Compose llama al ViewModel, que invoca un contrato de repositorio. Por ejemplo, `HomeViewModel` pide refrescar; `SyncPassRepository.refrescar()` llama `api.me()`, proyectos y eventos. Los DTO `ProyectoResponse`/`EventoResponse` se convierten con `toEntity()`, Room los persiste y los `Flow` del DAO actualizan el estado mostrado. La pantalla no consume Retrofit directamente.
+Una acción Compose llama al ViewModel, que invoca un contrato de dominio por capacidad. Por ejemplo, `HomeViewModel` usa `HomeRepository`; `SyncPassRepository.refrescar()` llama `api.me()`, proyectos y eventos. Los DTO `ProyectoResponse`/`EventoResponse` se convierten con `toEntity()`, Room los persiste y los `Flow` del DAO actualizan el estado mostrado. La pantalla no consume Retrofit directamente.
 
 Cuando el servidor responde con una creación o edición confirmada, su entidad reemplaza la local. El mapper convierte después `Entity` a modelo de dominio para UI. `toDomain()` solo transforma datos: no crea tablas ni escribe Room.
 
@@ -17,3 +17,5 @@ Una creación offline recibe un UUID y un ID local negativo. `OfflineCreations` 
 ## Cuenta y backend no disponible
 
 `SyncPassDatabase.obtener(context, accountKey)` usa hash de cuenta para nombrar la base y `AccountComponent` crea clientes asociados, evitando que una cuenta lea caché de otra. Si el backend está apagado, solo queda lo ya guardado localmente y las operaciones compatibles; no existe éxito remoto ni sincronización. Al reanudar red, la respuesta del servidor decide la confirmación.
+
+Al cerrar sesión, `SessionViewModel` limpia `SessionPort`, invalida el `ViewModelStoreOwner` privado y `AccountDependencies.clear()` descarta el componente de cuenta. Así los resultados y cachés de una sesión no pasan a la siguiente.

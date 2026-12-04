@@ -6,12 +6,12 @@ import javax.inject.Inject
 import androidx.lifecycle.*
 import com.rojas.syncpass.domain.model.*
 import com.rojas.syncpass.domain.model.ProyectoInput
-import com.rojas.syncpass.domain.SyncPassOperations
+import com.rojas.syncpass.domain.ManagementRepository
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
 @HiltViewModel
-class GestionViewModel @Inject constructor(private val repository: SyncPassOperations) : ViewModel() {
+class GestionViewModel @Inject constructor(private val repository: ManagementRepository) : ViewModel() {
     data class Estado(val guardando: Boolean = false, val mensaje: String? = null, val error: Boolean = false)
     private val _estado = MutableStateFlow(Estado())
     val estado = _estado.asStateFlow()

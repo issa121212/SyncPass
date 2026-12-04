@@ -1,44 +1,65 @@
 # Arquitectura
 
-La aplicación usa una organización por capas práctica, no Clean Architecture ni MVVM estrictos: algunos repositorios contienen reglas de sincronización y coordinan Room/HTTP; las pantallas mantienen lógica visual. La dirección predominante es UI → ViewModel → contratos/repositorios → datos.
+SyncPass Android aplica MVVM con separación práctica de capas; no se presenta como Clean Architecture completa. Compose no accede a Retrofit, Room ni DAO. Los ViewModels dependen de contratos de dominio por capacidad: `HomeRepository`, `ManagementRepository`, `EventDetailRepository`, `AttendanceRepository` y `SessionPort`.
 
-## Componentes Android
+## Capas y dependencias
 
-- **View:** Compose en `ui/` (`HomeScreen`, `GestionScreen`, `EventoDetalleScreen`, `AttendanceScannerScreen`) y navegación en `ui/navigation/SyncPassApp.kt`.
-- **Presentación:** ViewModels (`HomeViewModel`, `GestionViewModel`, `ScannerViewModel`, `SessionViewModel`) exponen `UiState`, ejecutan corrutinas y coordinan acciones.
-- **Dominio:** modelos y reglas en `domain/model/`, contratos en `domain/Repositories.kt`, errores en `domain/AppException.kt`.
-- **Datos:** `SyncPassRepository`, `ApiProyectosRepository`, `RoomAsistenciasRepository` y `OfflineCreations`; Retrofit en `data/remote/`, Room en `data/local/`, mappers en `data/mapper/ModelMappers.kt`.
-- **Sesión/configuración:** `SessionStore`, `TokenVault`, `AppConfig`, `CognitoAppConfig` y módulo `cognito-auth`.
-- **Inyección:** Hilt crea dependencias generales y `AccountComponent`/`AccountScopeRegistry` crean API, repositorio y Room por cuenta. Los ámbitos son los declarados por esos módulos, no una promesa de aislamiento de todo objeto de UI.
+- **View:** `ui/` muestra `UiState`, emite eventos y gestiona permisos/cámara con ciclo de vida Compose. Sus componentes no construyen dependencias ni sincronizan datos.
+- **ViewModel:** `HomeViewModel`, `GestionViewModel`, `EventoDetalleViewModel`, `ScannerViewModel` y `SessionViewModel` coordinan corrutinas y estados inmutables. `SessionViewModel` usa `SessionPort`, no preferencias ni tokens Cognito.
+- **Dominio:** `domain/model/`, reglas (`EventoRules`, `ProyectoRules`), errores y contratos en `domain/`. No depende de Compose, Android, Retrofit o Room.
+- **Datos:** `SyncPassRepository` implementa los contratos y coordina `SyncPassApi`, Room, mappers y política de caché. `OfflineCreations` y `RoomAsistenciasRepository` tienen responsabilidad explícita sobre colas dependientes y captura durable; no son lógica de UI.
+- **Infraestructura:** Retrofit/OkHttp/Gson usa DTO en `data/remote/`; Room usa entidades y DAO en `data/local/`; los mappers solo convierten representaciones.
 
-Corrutinas realizan trabajo suspendido; Room expone `Flow` y los ViewModels/Compose consumen estados derivados. `SyncWorker` ejecuta sincronización en segundo plano cuando WorkManager puede hacerlo.
+Hilt compone los objetos. `AccountComponent` se crea por `issuer/sub`, provee API, Room y repositorio de esa cuenta, y `AccountScopeRegistry` invalida el objeto activo al cierre/cambio de sesión. Hilt no transporta datos de negocio. WorkManager activa `SyncWorker`; la sincronización continúa siendo serializada por el repositorio.
 
 ## C4
 
 ### C1 — Contexto
 
-```text
-Docente / voluntario / participante ──> SyncPass Android ──> API compartida
-                                                     └──> Cognito (inicio de sesión)
+```mermaid
+flowchart LR
+  docente[Docente] --> app[SyncPass]
+  voluntario[Estudiante / voluntario] --> app
+  participante[Participante] --> app
+  admin[ADMIN] --> app
+  app --> cognito[Amazon Cognito]
+  app --> api[API compartida]
 ```
+
+Las personas usan Android o el cliente web según su rol. Cognito autentica y emite tokens; la API confirma permisos, reglas y cambios compartidos.
 
 ### C2 — Contenedores
 
-```text
-Android (Compose, Room) ───────┐
-SyncPassWeb (cliente relacionado) ──> API Gateway → Nginx/EC2 → Spring Boot → PostgreSQL
-Android ───────────────────────┘                         ↑
-Android Hosted UI ──────────────────────────────────── Cognito
+```mermaid
+flowchart LR
+  android[Android: Kotlin, Compose, Room/SQLite] -->|Bearer access token| gateway[API Gateway]
+  web[SyncPassWeb] -->|Bearer access token| gateway
+  android -->|Hosted UI / tokens| cognito[Cognito]
+  gateway --> nginx[Nginx en EC2]
+  nginx --> spring[Spring Boot]
+  spring --> postgres[(PostgreSQL)]
+  spring -. valida firma con JWKS .-> cognito
 ```
 
-Cognito participa en autenticación y emisión de tokens; Spring Boot valida el token de endpoints protegidos, por lo que Cognito no es un salto obligatorio de cada petición API.
+Room/SQLite pertenece al dispositivo y no es un servidor. Cognito no interviene en cada HTTP: Spring valida el Bearer mediante sus claves públicas y persiste en PostgreSQL.
 
 ### C3 — Componentes Android
 
-```text
-Compose screens → ViewModels/UiState → Repositories → Retrofit/OkHttp → API
-                                      └→ Room DAO → SQLite → Flow → UiState
-Hilt/AccountComponent crea los componentes dependientes de cuenta; WorkManager activa SyncWorker.
+```mermaid
+flowchart TB
+  screens[Compose Screens y componentes] --> vm[ViewModels y UiState]
+  vm --> contracts[Contratos de dominio]
+  contracts --> repo[SyncPassRepository]
+  vm --> session[SessionPort]
+  repo --> remote[Retrofit / OkHttp / DTO]
+  repo --> local[Room DAO / entidades]
+  repo --> sync[OfflineCreations y RoomAsistenciasRepository]
+  remote --> api[API]
+  local --> sqlite[(SQLite por cuenta)]
+  sync --> local
+  hilt[Hilt + AccountComponent] -. crea/injecta .-> vm
+  hilt -. crea/injecta .-> repo
+  worker[SyncWorker] --> repo
 ```
 
-Las entidades Room, DTO y modelos de dominio son representaciones distintas. Véanse [flujo](DATA_FLOW.md), [persistencia](DATABASE.md) y [API](API_ENDPOINTS.md).
+Los enlaces continuos son flujo funcional; los discontinuos son composición. DTO, entidad Room y modelo de dominio son distintos; `toDomain()` transforma datos, no crea tablas ni escribe persistencia.

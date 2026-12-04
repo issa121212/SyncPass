@@ -5,6 +5,8 @@ import com.cognitoauth.CognitoAuthManager
 import com.cognitoauth.CognitoConfig
 import com.rojas.syncpass.core.config.CognitoAppConfig
 import com.rojas.syncpass.data.session.SessionStore
+import com.rojas.syncpass.data.session.StoredSessionPort
+import com.rojas.syncpass.domain.SessionPort
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -20,6 +22,10 @@ object SessionModule {
     @Provides
     @Singleton
     fun sessionStore(@ApplicationContext context: Context): SessionStore = SessionStore(context)
+
+    @Provides
+    @Singleton
+    fun sessionPort(store: SessionStore): SessionPort = StoredSessionPort(store)
 
     @Provides
     fun cognitoConfig(): CognitoConfig = CognitoAppConfig.config

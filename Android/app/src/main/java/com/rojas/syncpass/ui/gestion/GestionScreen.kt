@@ -13,6 +13,7 @@ import com.rojas.syncpass.domain.model.*
 import com.rojas.syncpass.domain.model.ProyectoInput
 import com.rojas.syncpass.ui.home.ProyectoDialog
 import com.rojas.syncpass.ui.components.CodigoPublicoLabel
+import com.rojas.syncpass.ui.components.atoms.SyncPassButton
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -45,12 +46,10 @@ fun GestionScreen(vm: GestionViewModel, onBack: () -> Unit) {
                 FilterChip(selected = tab == 0, onClick = { tab = 0 }, label = { Text("Proyectos") })
                 FilterChip(selected = tab == 1, onClick = { tab = 1 }, label = { Text("Recintos · Local") })
             }
-            Button(onClick = {
+            SyncPassButton(text = if (tab == 0) "Nuevo proyecto" else "Nuevo recinto", loading = estado.guardando, onClick = {
                 if (tab == 0) { proyectoEditar = null; proyectoForm = true }
                 else { recintoEditar = null; recintoForm = true }
-            }, enabled = !estado.guardando, modifier = Modifier.padding(horizontal = 16.dp)) {
-                Text(if (tab == 0) "Nuevo proyecto" else "Nuevo recinto")
-            }
+            }, enabled = true, modifier = Modifier.padding(horizontal = 16.dp))
             if (estado.guardando) LinearProgressIndicator(Modifier.fillMaxWidth())
             LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item { Text(if (tab == 0) "Puedes crear sin conexión. Editar o eliminar registros confirmados requiere conexión."

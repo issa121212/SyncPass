@@ -13,7 +13,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.rojas.syncpass.core.util.FormatoFechaHora
 import com.rojas.syncpass.domain.model.*
-import com.rojas.syncpass.ui.components.FechaCampo
+import com.rojas.syncpass.ui.components.atoms.SyncPassButton
+import com.rojas.syncpass.ui.components.molecules.FechaHoraFields
 
 /** Small steps keep the primary actions visible; scrolling remains available for large text/IME. */
 @Composable
@@ -87,10 +88,9 @@ fun EventoEditorDialog(
                             modifier = Modifier.fillMaxWidth())
                     }
                     1 -> {
-                        // FechaCampo provides the automatic separators already used by Android.
+                        // The molecule keeps the automatic separators and both draft fields together.
                         if (!guardando) {
-                            FechaCampo(fecha, { fecha = it }, "Fecha (AAAA-MM-DD) *", Modifier.fillMaxWidth())
-                            FechaCampo(hora, { hora = it }, "Hora (HH:MM) *", Modifier.fillMaxWidth(), hora = true)
+                            FechaHoraFields(fecha, hora, { fecha = it }, { hora = it }, enabled = true)
                         } else Text("$fecha · $hora")
                         CampoEvento("Cupos (0 = sin límite)", cupos, { cupos = it }, !guardando, KeyboardType.Number)
                         if (inicial != null) SelectorEvento("Estado", estado.replace('_', ' '), estadosEvento.map { it to it.replace('_', ' ') }, !guardando) { estado = it }
@@ -132,7 +132,8 @@ fun EventoEditorDialog(
             }
         },
         confirmButton = {
-            Button(enabled = !guardando && proyectos.isNotEmpty(), onClick = {
+            SyncPassButton(text = if (paso < 2) "Siguiente" else "Guardar", loading = guardando,
+                enabled = proyectos.isNotEmpty(), onClick = {
                 error = null
                 runCatching {
                     validarPaso()
@@ -148,7 +149,7 @@ fun EventoEditorDialog(
                     input.validar()
                     onGuardar(input)
                 }.onFailure { error = it.message ?: "Revisa los datos del evento" }
-            }) { Text(if (guardando) "Guardando…" else if (paso < 2) "Siguiente" else "Guardar") }
+            })
         },
         dismissButton = {
             if (paso > 0) TextButton(enabled = !guardando, onClick = { paso--; error = null }) { Text("Atrás") }

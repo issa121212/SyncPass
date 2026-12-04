@@ -311,7 +311,7 @@ Explica la conexión con:
 - Teléfono por USB.
 - Backend remoto.
 
-Si se necesita automatización local, centralízala en PREPARAR_RUN.ps1.
+> Nota histórica: este prompt reconstruido mencionaba `PREPARAR_RUN.ps1`; esa automatización fue retirada y no debe reutilizarse como procedimiento vigente.
 
 Con el backend remoto no debe ser necesario mantener un servidor abierto en el computador.
 

@@ -8,6 +8,10 @@ import com.rojas.syncpass.data.remote.SyncPassApi
 import com.rojas.syncpass.data.repository.SyncPassRepository
 import com.rojas.syncpass.data.session.SessionStore
 import com.rojas.syncpass.domain.SyncPassOperations
+import com.rojas.syncpass.domain.HomeRepository
+import com.rojas.syncpass.domain.ManagementRepository
+import com.rojas.syncpass.domain.EventDetailRepository
+import com.rojas.syncpass.domain.AttendanceRepository
 import dagger.BindsInstance
 import dagger.Module
 import dagger.Provides
@@ -92,4 +96,16 @@ object RepositoryModule {
     @Provides
     @ViewModelScoped
     fun operations(accounts: AccountDependencies): SyncPassOperations = accounts.current()
+
+    @Provides @ViewModelScoped
+    fun home(operations: SyncPassOperations): HomeRepository = operations
+
+    @Provides @ViewModelScoped
+    fun management(operations: SyncPassOperations): ManagementRepository = operations
+
+    @Provides @ViewModelScoped
+    fun detail(operations: SyncPassOperations): EventDetailRepository = operations
+
+    @Provides @ViewModelScoped
+    fun attendance(operations: SyncPassOperations): AttendanceRepository = operations
 }

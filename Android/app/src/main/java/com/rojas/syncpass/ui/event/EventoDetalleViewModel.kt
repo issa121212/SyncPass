@@ -9,7 +9,7 @@ import com.rojas.syncpass.domain.model.*
 import com.rojas.syncpass.domain.model.Perfil
 import com.rojas.syncpass.domain.model.Asistente
 import com.rojas.syncpass.domain.model.EncuestaEvento
-import com.rojas.syncpass.domain.SyncPassOperations
+import com.rojas.syncpass.domain.EventDetailRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -59,7 +59,7 @@ data class EventoDetalleUiState(
 @HiltViewModel
 class EventoDetalleViewModel @Inject constructor(
     savedStateHandle: androidx.lifecycle.SavedStateHandle,
-    private val repository: SyncPassOperations,
+    private val repository: EventDetailRepository,
 ) : ViewModel() {
     private val eventoId: Long = requireNotNull(savedStateHandle.get<Long>("id"))
 

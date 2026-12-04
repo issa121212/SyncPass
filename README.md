@@ -15,7 +15,7 @@ Cliente Android de SyncPass para gestionar proyectos comunitarios, eventos, insc
 
 Se requiere Android Studio, SDK Android 37 y un JDK compatible con Gradle (las comprobaciones documentadas usan JDK 21). Abra **Android/** como proyecto, copie `Android/.env.example` a `Android/.env` solo si necesita sobrescribir valores públicos y configure `API_BASE_URL` con barra final. Los valores Cognito de issuer, client ID, callback y logout deben coincidir con el App Client autorizado; no incluya tokens, claves ni contraseñas en el archivo.
 
-Ejecute la configuración `app` o `SyncPass Local` desde Android Studio. Para validación local: `./gradlew.bat :app:check` dentro de `Android/`.
+Abra `Android/`, espere Gradle Sync, seleccione la configuración Android `SyncPass` (o `app`) y un dispositivo, y ejecute Run. La app usa la `API_BASE_URL` configurada; el backend se inicia por sus propios comandos. Para validación local: `./gradlew.bat :app:check` dentro de `Android/`.
 
 ## Documentación
 
