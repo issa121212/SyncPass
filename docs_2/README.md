@@ -24,3 +24,4 @@ Los enlaces de los documentos heredados se mantienen para consulta. Si una guía
 
 - [34-CORRECCION-TEXTOS-OPENAPI.md](34-CORRECCION-TEXTOS-OPENAPI.md): corrección de codificación y pruebas OpenAPI de la candidata.
 - [36-VALIDACION-FUNCIONAL-FINAL.md](36-VALIDACION-FUNCIONAL-FINAL.md): aceptación integrada del APK y EC2, offline, geocerca, roles y resumen revisado de evidencia.
+- [37-FIRMA-RELEASE-ANDROID.md](37-FIRMA-RELEASE-ANDROID.md): clave release privada, construcción y verificación de AAB/APK, respaldo y diferencias respecto a debug.

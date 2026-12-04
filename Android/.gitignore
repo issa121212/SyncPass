@@ -26,6 +26,9 @@ local.properties
 *.pfx
 *.pem
 *.key
+**/upload-keystore.properties
+**/keystore.properties
+**/keystore/
 # Generated artifacts and IDE caches
 **/.gradle/
 **/.kotlin/
