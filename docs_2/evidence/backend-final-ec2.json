@@ -1,0 +1,87 @@
+{
+  "date": "2026-12-03",
+  "timezone": "America/Santiago",
+  "source_revision": "d33759aca9e2a42d393cdaa746fea59e8341fce0",
+  "jar_sha256": "d5501ac6e230f5277f630ffa068787f7f54ddb2256419b232df45b82924d9d1e",
+  "manifest_version": "1.6.0",
+  "schema": "6",
+  "migration_sql_unchanged": true,
+  "database_snapshot_unchanged": true,
+  "dump_manifest_verified": true,
+  "backup_restore_rehearsed": false,
+  "tests": {
+    "local": 84,
+    "postgresql": 8,
+    "failures": 0,
+    "skipped": 0
+  },
+  "public_checks": [
+    {
+      "path": "/api/health",
+      "status": 200,
+      "content_type": "application/json",
+      "bytes": 83
+    },
+    {
+      "path": "/v3/api-docs",
+      "status": 200,
+      "content_type": "application/json",
+      "bytes": 40810,
+      "openapi": "3.1.0",
+      "title": "SyncPass API",
+      "paths": 23
+    },
+    {
+      "path": "/v3/api-docs/swagger-config",
+      "status": 200,
+      "content_type": "application/json",
+      "bytes": 268,
+      "config": {
+        "configUrl": "/v3/api-docs/swagger-config",
+        "oauth2RedirectUrl": "https://yw4llkw0lb.execute-api.us-east-1.amazonaws.com/swagger-ui/oauth2-redirect.html",
+        "operationsSorter": "alpha",
+        "persistAuthorization": false,
+        "tagsSorter": "alpha",
+        "url": "/v3/api-docs",
+        "validatorUrl": ""
+      }
+    },
+    {
+      "path": "/swagger-ui/index.html",
+      "status": 200,
+      "content_type": "text/html",
+      "bytes": 734
+    },
+    {
+      "path": "/swagger-ui/swagger-initializer.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "bytes": 704
+    },
+    {
+      "path": "/swagger-ui/swagger-ui-bundle.js",
+      "status": 200,
+      "content_type": "text/javascript",
+      "bytes": 1732839
+    },
+    {
+      "path": "/api/eventos",
+      "status": 401
+    },
+    {
+      "path": "/api/usuarios/me",
+      "status": 401
+    },
+    {
+      "path": "OPTIONS /api/eventos",
+      "status": 200,
+      "allow_origin": "https://syncpassweb.vercel.app",
+      "allow_headers": "authorization,content-type"
+    }
+  ],
+  "browser": {
+    "rendered": true,
+    "operations": 31
+  },
+  "authenticated_ec2_flow_tested": false
+}
