@@ -19,6 +19,9 @@ class OpenApiIntegrationTest {
     @Test void documentDescribesRealRoutesBearerAndRequestResponseSchemas() throws Exception {
         mvc.perform(get("/v3/api-docs")).andExpect(status().isOk())
             .andExpect(jsonPath("$.info.title").value("SyncPass API"))
+            .andExpect(jsonPath("$.info.description").value("Proyectos, eventos, inscripciones, recepción QR y encuestas. Cognito autentica; cada operación aplica sus permisos. La recepción web optativa no acredita ubicación física."))
+            .andExpect(jsonPath("$.paths['/api/proyectos'].post.responses['400'].description").value("Datos de entrada inválidos"))
+            .andExpect(jsonPath("$.paths['/api/proyectos'].post.responses['401'].description").value("Autenticación no aceptada"))
             .andExpect(jsonPath("$.components.securitySchemes.bearerAuth.scheme").value("bearer"))
             .andExpect(jsonPath("$.security[0].bearerAuth").isArray())
             .andExpect(jsonPath("$.paths['/api/proyectos'].post.requestBody").exists())
