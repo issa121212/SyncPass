@@ -4,7 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rojas.syncpass.domain.LocationSource
-import com.rojas.syncpass.domain.SyncPassOperations
+import com.rojas.syncpass.domain.AttendanceRepository
 import com.rojas.syncpass.domain.model.*
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
@@ -19,7 +19,7 @@ data class ScannerState(val phase: CapturePhase = CapturePhase.READING, val mess
 
 @HiltViewModel
 class ScannerViewModel @Inject constructor(
-    private val repository: SyncPassOperations,
+    private val repository: AttendanceRepository,
     private val locationSource: LocationSource,
     private val clock: Clock,
     savedStateHandle: SavedStateHandle,

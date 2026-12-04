@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import com.cognitoauth.CognitoAuthViewModel
 import com.rojas.syncpass.core.config.CognitoAppConfig
 import com.rojas.syncpass.ui.login.SessionViewModel
+import com.rojas.syncpass.domain.SessionTokens
 import dagger.hilt.android.AndroidEntryPoint
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.key
@@ -89,7 +90,7 @@ class MainActivity : ComponentActivity() {
                 }
                 LaunchedEffect(cognitoState.tokens) {
                     cognitoState.tokens?.let {
-                        sessionVm.open(it)
+                        sessionVm.open(SessionTokens(it.accessToken, it.idToken, it.expiresIn))
                     }
                 }
 

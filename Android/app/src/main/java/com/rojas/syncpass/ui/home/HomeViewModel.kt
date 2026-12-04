@@ -7,7 +7,7 @@ import javax.inject.Inject
 import androidx.lifecycle.viewModelScope
 import com.rojas.syncpass.domain.model.EventoInput
 import com.rojas.syncpass.domain.model.ProyectoInput
-import com.rojas.syncpass.domain.SyncPassOperations
+import com.rojas.syncpass.domain.HomeRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val repository: SyncPassOperations,
+    private val repository: HomeRepository,
     private val savedState: SavedStateHandle = SavedStateHandle(),
 ) : ViewModel() {
 
