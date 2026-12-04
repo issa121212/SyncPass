@@ -1,0 +1,48 @@
+{
+  "certificate_sha256": "D4:FD:6E:21:C9:4D:F5:30:B8:9B:A0:3B:6A:9A:0C:6B:B7:51:BA:54:E5:A8:A5:1B:D1:12:FE:18:BE:B1:05:2C",
+  "aab_verified": true,
+  "apk_verified": true,
+  "matching_certificates": true,
+  "artifacts": {
+    "app-release.aab": {
+      "sha256": "4f8119a1db0225c618f8ebc660bba7ed936bf81740267e7a8b1564869922344e",
+      "bytes": 44184565
+    },
+    "app-release.apk": {
+      "sha256": "fffb090a9ed619a4b32a665bdff08fbb8ea3e86e0e1b9f5864ac3b39771381c0",
+      "bytes": 88393928
+    }
+  },
+  "installed_on_phone": false,
+  "date": "2026-12-04",
+  "source_base": "c1cef5f8f06a40ef67f92595f438a6c3e7116506",
+  "source_branch": "build/firma-release-android",
+  "source_state": "Base develop plus signing configuration under review; not final main release",
+  "application_id": "com.rojas.syncpass",
+  "version_name": "1.7.0",
+  "version_code": 10,
+  "build_checks": [
+    {
+      "check": "debug-without-private-key",
+      "passed": true,
+      "exit_code": 0,
+      "configuration_cache_reused": false
+    },
+    {
+      "check": "release-rejects-missing-credentials",
+      "passed": true,
+      "exit_code": 1,
+      "configuration_cache_reused": false
+    },
+    {
+      "check": "release-configuration-cache-reuse",
+      "passed": true,
+      "exit_code": 0,
+      "configuration_cache_reused": true
+    }
+  ],
+  "release_build_success": true,
+  "debug_build_success": true,
+  "configuration_cache_success": true,
+  "runtime_tested": false
+}

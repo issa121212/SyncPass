@@ -39,6 +39,34 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// Release credentials live outside the repository. Debug remains usable without them.
+val releaseSigningPropertiesPath = providers.gradleProperty("syncpassSigningProperties")
+    .orElse(providers.environmentVariable("SYNCPASS_SIGNING_PROPERTIES"))
+    .orElse("${System.getProperty("user.home")}/.syncpass/signing/upload-keystore.properties")
+val releaseSigningPropertiesFile = rootProject.file(releaseSigningPropertiesPath.get())
+val releaseSigningText = providers.fileContents(
+    rootProject.layout.file(providers.provider { releaseSigningPropertiesFile })
+).asText.orNull
+val releaseSigningProperties = Properties().apply {
+    releaseSigningText?.let { load(it.reader()) }
+}
+val validateReleaseSigningConfiguration = tasks.register("validateReleaseSigningConfiguration") {
+    // Capture only booleans: task actions must not retain the Gradle script or secrets.
+    val hasSigningFile = releaseSigningText != null
+    val hasRequiredFields = listOf("storeFile", "storePassword", "keyAlias", "keyPassword").all {
+        !releaseSigningProperties.getProperty(it).isNullOrBlank()
+    }
+    doLast {
+        check(hasSigningFile) {
+            "Falta la configuracion privada de firma. Define SYNCPASS_SIGNING_PROPERTIES o syncpassSigningProperties."
+        }
+        check(hasRequiredFields) { "La configuracion privada de firma esta incompleta." }
+    }
+}
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    dependsOn(validateReleaseSigningConfiguration)
+}
+
 jacoco {
     toolVersion = "0.8.14"
 }
@@ -96,6 +124,14 @@ android {
         buildConfigField("String", "COGNITO_SCOPES", "\"$cognitoScopes\"")
     }
 
+    signingConfigs {
+        create("upload") {
+            storeFile = file(releaseSigningProperties.getProperty("storeFile", "keystore/missing-upload-key.jks"))
+            storePassword = releaseSigningProperties.getProperty("storePassword", "")
+            keyAlias = releaseSigningProperties.getProperty("keyAlias", "upload")
+            keyPassword = releaseSigningProperties.getProperty("keyPassword", "")
+        }
+    }
     buildTypes {
         debug {
             enableUnitTestCoverage = true
@@ -105,6 +141,7 @@ android {
             }
         }
         release {
+            signingConfig = signingConfigs.getByName("upload")
             optimization {
                 enable = false
             }
